@@ -1,0 +1,17 @@
+{
+  "name": "學童 1-6 年級健康與體育成長魔法學院",
+  "short_name": "健體魔法學院",
+  "description": "專為台灣國小 1-6 年級打造的 Three.js 全 3D 健康與體育成長 RPG！3D 魔法校園廣場、立體翻頁魔法書、防亂猜錯因反思對戰、360° 旋轉台灣神獸孵蛋、活力雙幣銀行與安全防雷小尖兵。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1a1438",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "./assets/icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

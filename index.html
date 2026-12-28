@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7c3aed" />
+  <title>學童 1-6 年級健康與體育成長魔法學院</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icon.jpg" />
+  <link rel="apple-touch-icon" href="./assets/icon.jpg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Full-Screen Three.js 3D World Canvas -->
+  <canvas id="world-canvas" aria-label="3D 健康與體育魔法學院世界"></canvas>
+
+  <!-- Onboarding Overlay (shown on first launch or when clicking 設定) -->
+  <div id="onboarding-overlay" class="overlay-screen" hidden>
+    <div class="glass-card onboard-card">
+      <div class="onboard-hero">
+        <img src="./assets/icon.jpg" alt="健體魔法學院" class="onboard-icon" />
+        <div>
+          <span class="pill-badge">台灣 108 課綱 • 國小 1–6 年級</span>
+          <h1>健康與體育成長魔法學院</h1>
+          <p>3D 互動魔法校園 × 體適能球類營養急救 × 台灣神獸孵蛋 × 活力銀行</p>
+        </div>
+      </div>
+
+      <div class="form-step">
+        <label class="step-label">1. 選擇你的年級（自動配對適齡健體題庫）</label>
+        <div id="ob-grades" class="grade-grid"></div>
+      </div>
+
+      <div class="form-step">
+        <label class="step-label">2. 選擇你的 3D 學院勇者職業</label>
+        <div id="ob-classes" class="class-grid"></div>
+      </div>
+
+      <div class="form-step">
+        <label class="step-label" for="ob-name">3. 幫你的勇者取個名字（資料 100% 只存本機裝置）</label>
+        <input id="ob-name" type="text" maxlength="12" placeholder="例如：操場閃電俠" value="活力小勇者" />
+      </div>
+
+      <button id="btn-enter-academy" class="cta-btn" type="button">✨ 踏入 3D 健康與體育魔法學院！</button>
+    </div>
+  </div>
+
+  <!-- Main Top HUD Stack (Liquid Glass, zero mobile overlap!) -->
+  <header id="main-hud" class="hud-stack" hidden>
+    <div class="hud-row">
+      <div class="hero-chip glass-pill">
+        <span id="hud-avatar" class="hero-emoji">🛡️</span>
+        <div class="hero-info">
+          <div class="hero-name-row">
+            <strong id="hud-name">活力小勇者</strong>
+            <span id="hud-grade" class="mini-tag">三年級</span>
+            <span id="hud-lvl" class="lvl-tag">Lv.1</span>
+          </div>
+          <div class="xp-track"><div id="hud-xp-fill" class="xp-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="currency-group">
+        <div class="glass-pill stat-chip" title="活力星幣（錢包＋活存）">
+          <span>⭐</span><strong id="hud-stars">80</strong>
+        </div>
+        <div class="glass-pill stat-chip honor-chip" title="體能榮譽點（可換真實獎勵券）">
+          <span>🏅</span><strong id="hud-honor">20</strong>
+        </div>
+        <div class="glass-pill stat-chip egg-chip" title="神獸蛋孵化能量">
+          <span>🥚</span><strong id="hud-egg">2/5</strong>
+        </div>
+        <button id="btn-mute" class="glass-icon-btn" type="button" aria-label="音效開關">🔊</button>
+        <button id="btn-setup" class="glass-icon-btn" type="button" aria-label="切換年級與角色" title="切換年級與角色">⚙️</button>
+      </div>
+    </div>
+
+    <div id="village-hint" class="village-hint">
+      👆 拖曳旋轉 3D 魔法校園，點擊任何 3D 建築或下方按鈕讓勇者走過去！
+    </div>
+  </header>
+
+  <!-- 3D Pop-Up Magic Book Overlay (when mode === 'BOOK') -->
+  <section id="book-hud" class="book-hud" hidden>
+    <div class="book-top-bar">
+      <button id="btn-book-back" class="glass-btn" type="button">↩ 返回 3D 廣場</button>
+      <div class="book-title-pill">📖 3D 立體翻頁健體魔法書</div>
+    </div>
+
+    <div class="book-bottom-panel glass-card">
+      <div id="realm-tabs" class="realm-tabs"></div>
+      <div class="realm-detail">
+        <div>
+          <h2 id="book-realm-title">🏃 體能與競技場</h2>
+          <p id="book-realm-desc">暖身收操、800m 心肺、跳繩、肌耐力與柔軟度秘笈</p>
+        </div>
+        <div class="realm-meta">
+          <span id="book-realm-mastery" class="mastery-pill">已精通 0 題</span>
+          <button id="btn-start-battle" class="cta-btn small-cta" type="button">⚔️ 進入 3D 試煉戰鬥！</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Battle Arena HUD (when mode === 'BATTLE') -->
+  <section id="battle-hud" class="battle-hud" hidden>
+    <div class="battle-top-bar">
+      <button id="btn-battle-exit" class="glass-btn" type="button">↩ 回魔法書</button>
+      <div class="battle-status glass-pill">
+        <span id="battle-hearts">❤️❤️❤️</span>
+        <span class="sep">|</span>
+        <strong id="battle-monster-label">🛋️ 沙發馬鈴薯怪 (1/3)</strong>
+      </div>
+      <div class="battle-tools">
+        <button id="btn-battle-tts" class="glass-btn" type="button" title="念出題目">🔊 念題</button>
+        <button id="btn-battle-pad" class="glass-btn" type="button" title="手寫筆記紙">✏️ 筆記紙</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Scratchpad inside Battle -->
+    <div id="scratchpad-box" class="scratchpad-box glass-card" hidden>
+      <div class="scratch-head">
+        <span>✏️ 健體思考筆記紙（可以畫戰術或記算式！）</span>
+        <button id="btn-scratch-clear" class="mini-btn" type="button">清除</button>
+      </div>
+      <canvas id="scratch-canvas" width="460" height="130"></canvas>
+    </div>
+
+    <!-- Question & Anti-Guess / Mandatory Reflection Card -->
+    <div class="battle-card glass-card">
+      <div class="q-meta-row">
+        <span id="battle-realm-tag" class="mini-tag">🏃 體能體育</span>
+        <button id="btn-hint" class="mini-btn" type="button">💡 提示</button>
+        <button id="btn-guess-toggle" class="mini-btn" type="button">🤔 標記「用猜的」</button>
+      </div>
+      <p id="battle-hint-text" class="hint-banner" hidden></p>
+      <h2 id="battle-question" class="battle-question">題目載入中…</h2>
+
+      <div id="read-lock-banner" class="read-lock-banner" hidden>👀 先把題目看清楚喔… (1.5s)</div>
+
+      <div id="battle-options" class="battle-options"></div>
+
+      <!-- Mandatory Error Reflection Box (shown after wrong answer) -->
+      <div id="reflection-box" class="reflection-box" hidden>
+        <div class="reflect-exp" id="reflect-exp"></div>
+        <div class="reflect-ask">📝 選一個錯因反思，就能領取專屬小祕訣繼續戰鬥：</div>
+        <div id="reflect-reasons" class="reflect-reasons"></div>
+        <div id="reflect-tip" class="reflect-tip" hidden></div>
+        <button id="btn-battle-next" class="cta-btn small-cta" type="button" hidden>繼續下一題 ➔</button>
+      </div>
+
+      <!-- Correct Feedback Bar -->
+      <div id="correct-box" class="correct-box" hidden>
+        <div id="correct-exp" class="correct-exp"></div>
+        <button id="btn-correct-next" class="cta-btn small-cta" type="button">太神啦！下一題 ➔</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom 6-Building Village Dock (always cleanly separated, hidden when modal/battle open) -->
+  <nav id="village-dock" class="village-dock" aria-label="魔法學院建築導覽" hidden>
+    <button class="dock-btn main-dock" data-building="book" type="button"><span>🏟️</span><small>健體試煉</small></button>
+    <button class="dock-btn" data-building="pets" type="button"><span>🥚</span><small>魔寵小屋</small></button>
+    <button class="dock-btn" data-building="quests" type="button"><span>📜</span><small>體能任務</small></button>
+    <button class="dock-btn" data-building="bank" type="button"><span>🏦</span><small>活力銀行</small></button>
+    <button class="dock-btn" data-building="safety" type="button"><span>🛡️</span><small>安全尖兵</small></button>
+    <button class="dock-btn" data-building="hall" type="button"><span>🏆</span><small>榮譽殿堂</small></button>
+  </nav>
+
+  <!-- ============== LIQUID GLASS SHEETS (z-index: 60, ZERO OVERLAP!) ============== -->
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden>
+    <div class="sheet-card glass-card" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2 id="sheet-title">標題</h2>
+        <button id="btn-sheet-close" class="close-x" type="button" aria-label="關閉">✕</button>
+      </div>
+
+      <!-- Sheet 1: 🥚 魔寵小屋 (with embedded 360° 3D Turntable!) -->
+      <div id="sheet-pets" class="sheet-body" hidden>
+        <div class="pet-stage-box">
+          <canvas id="pet-3d-canvas" width="320" height="220"></canvas>
+          <div class="pet-stage-caption" id="pet-stage-caption">🥚 神秘台灣神獸蛋 • 拖曳 360° 旋轉、滾輪縮放</div>
+        </div>
+
+        <div class="egg-progress-card">
+          <div class="egg-prog-top">
+            <strong id="pet-energy-label">蛋能量：2 / 5（答題或完成體能任務集氣！）</strong>
+            <button id="btn-hatch-egg" class="cta-btn tiny-cta" type="button" hidden>✨ 立即孵化！</button>
+          </div>
+          <div class="energy-track"><div id="pet-energy-fill" class="energy-fill" style="width:40%"></div></div>
+          <div class="pet-quick-row">
+            <button id="btn-buy-energy" class="mini-btn" type="button">⭐ 花 30 星幣幫蛋加速集氣 (+2)</button>
+            <button id="btn-view-egg" class="mini-btn" type="button">🥚 切回看神獸蛋</button>
+          </div>
+        </div>
+
+        <h3 class="sub-heading">🐾 台灣神獸夥伴圖鑑（<span id="pet-dex-count">0 / 12</span>）</h3>
+        <div id="pet-grid" class="pet-grid"></div>
+      </div>
+
+      <!-- Sheet 2: 📜 每日體能挑戰＆簽到 -->
+      <div id="sheet-quests" class="sheet-body" hidden>
+        <div class="checkin-banner">
+          <div>
+            <strong>🌟 每日活力報到</strong>
+            <p>每天簽到領 +25 ⭐ 活力星幣與 +1 蛋能量！</p>
+          </div>
+          <button id="btn-checkin" class="cta-btn tiny-cta" type="button">✨ 今日簽到</button>
+        </div>
+        <h3 class="sub-heading">🏃 真實生活體能與健康行動（做完點一下打勾！）</h3>
+        <div id="quest-list" class="quest-list"></div>
+      </div>
+
+      <!-- Sheet 3: 🏦 活力雙幣銀行＆獎勵券 -->
+      <div id="sheet-bank" class="sheet-body" hidden>
+        <div class="sheet-tabs">
+          <button class="sheet-tab active" data-banktab="savings" type="button">💰 活存・定存・先存再花</button>
+          <button class="sheet-tab" data-banktab="coupons" type="button">🎁 榮譽點換獎勵券</button>
+        </div>
+
+        <div id="bank-tab-savings" class="bank-section">
+          <div class="bank-summary-grid">
+            <div class="bank-stat"><small>錢包活力星幣</small><strong id="bank-wallet">80 ⭐</strong></div>
+            <div class="bank-stat"><small>活存帳戶 (2%/日)</small><strong id="bank-demand">50 ⭐</strong></div>
+            <div class="bank-stat"><small>定存總額</small><strong id="bank-fixed-total">0 ⭐</strong></div>
+          </div>
+
+          <div class="save-first-box">
+            <div class="sf-head">
+              <span>🐷 「先存再花」自動存錢比例</span>
+              <strong id="autosave-label">20%</strong>
+            </div>
+            <input id="autosave-slider" type="range" min="0" max="50" step="10" value="20" />
+            <small>每次賺到星幣時，系統會自動先把這個比例存進活存生利息喔！</small>
+          </div>
+
+          <div class="bank-actions-row">
+            <button id="btn-dep-20" class="mini-btn" type="button">存入活存 +20⭐</button>
+            <button id="btn-wd-20" class="mini-btn" type="button">領出活存 -20⭐</button>
+            <button id="btn-fixed-50" class="mini-btn gold-mini" type="button">開 7 天定存 50⭐ (+15%)</button>
+          </div>
+
+          <h3 class="sub-heading">📒 活力存摺明細</h3>
+          <div id="ledger-list" class="ledger-list"></div>
+        </div>
+
+        <div id="bank-tab-coupons" class="bank-section" hidden>
+          <div class="honor-banner">
+            <span>🏅 目前可用體能榮譽點：</span>
+            <strong id="coupon-honor-bal">20 🏅</strong>
+          </div>
+          <div id="coupon-list" class="coupon-list"></div>
+        </div>
+      </div>
+
+      <!-- Sheet 4: 🛡️ 健康與安全防雷小尖兵 -->
+      <div id="sheet-safety" class="sheet-body" hidden>
+        <div class="safety-card">
+          <div class="safety-head">
+            <span id="safety-tag" class="mini-tag">🔥 熱傷害警報</span>
+            <button id="btn-safety-tts" class="mini-btn" type="button">🔊 念給我聽</button>
+          </div>
+          <p id="safety-msg" class="safety-msg"></p>
+          <div id="safety-opts" class="safety-opts"></div>
+          <div id="safety-result" class="safety-result" hidden></div>
+          <button id="btn-safety-next" class="cta-btn small-cta" type="button" hidden>🛡️ 挑戰下一題安全情境！</button>
+        </div>
+      </div>
+
+      <!-- Sheet 5: 🏆 榮譽升級殿堂＆老師家長學習報告 -->
+      <div id="sheet-hall" class="sheet-body" hidden>
+        <div class="hall-summary">
+          <div>
+            <h3 id="hall-hero-title">🛡️ 活力小勇者 • Lv.1</h3>
+            <p id="hall-stats-line">累計答對 0 題 • 正確率 0% • 已孵出 0 隻台灣神獸</p>
+          </div>
+          <button id="btn-reopen-setup" class="mini-btn" type="button">✏️ 切換年級／職業</button>
+        </div>
+
+        <h3 class="sub-heading">📊 健體五大領域成長雷達</h3>
+        <div id="mastery-bars" class="mastery-bars"></div>
+
+        <h3 class="sub-heading">🧠 錯因反思分析（給老師與家長的貼心觀察）</h3>
+        <div id="reflection-report" class="reflection-report"></div>
+
+        <h3 class="sub-heading">💾 本機資料備份與還原（100% 離線不外洩個資）</h3>
+        <div class="backup-row">
+          <button id="btn-export-save" class="mini-btn" type="button">⬇️ 匯出學習紀錄檔 (.json)</button>
+          <label class="mini-btn">
+            ⬆️ 匯入還原紀錄
+            <input id="import-save-input" type="file" accept=".json" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
