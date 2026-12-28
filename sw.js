@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pe-magic-academy-v2';
+const CACHE_NAME = 'pe-magic-academy-v3';
 const ASSETS = [
   './',
   './index.html',

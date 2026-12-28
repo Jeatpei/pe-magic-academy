@@ -198,17 +198,33 @@
         <div id="pet-grid" class="pet-grid"></div>
       </div>
 
-      <!-- Sheet 2: 📜 每日體能挑戰＆簽到 -->
+      <!-- Sheet 2: 📜 每日體能挑戰＆師長簽核 -->
       <div id="sheet-quests" class="sheet-body" hidden>
         <div class="checkin-banner">
           <div>
             <strong>🌟 每日活力報到</strong>
-            <p>每天簽到領 +25 ⭐ 活力星幣與 +1 蛋能量！</p>
+            <p>每天簽到領 +25 ⭐ 活力星幣與 +1 蛋能量（限每日一次）！</p>
           </div>
           <button id="btn-checkin" class="cta-btn tiny-cta" type="button">✨ 今日簽到</button>
         </div>
-        <h3 class="sub-heading">🏃 真實生活體能與健康行動（做完點一下打勾！）</h3>
+
+        <h3 class="sub-heading">🏃 真實生活體能與健康行動（寫下行動 → 師長簽核領點數）</h3>
         <div id="quest-list" class="quest-list"></div>
+
+        <div class="guardian-panel">
+          <div class="guardian-head">
+            <div>
+              <strong>👨‍👩‍👧 老師／家長簽核區</strong>
+              <p id="guardian-pending-desc">目前沒有待簽核項目。孩子送出實作紀錄後，請輸入 4 位數密碼核發點數！</p>
+            </div>
+            <span id="guardian-pending-badge" class="mini-tag">0 項待簽核</span>
+          </div>
+          <div class="guardian-controls">
+            <input id="guardian-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="師長 4 位密碼（預設 1234）" aria-label="師長簽核 4 位數密碼" />
+            <button id="btn-guardian-approve" class="cta-btn tiny-cta" type="button">✅ 一鍵簽核發點數</button>
+          </div>
+          <small class="guardian-hint">💡 預設密碼為 <code>1234</code>，可隨時到「🏆 榮譽殿堂」變更密碼，避免孩子自行按完成刷點數。</small>
+        </div>
       </div>
 
       <!-- Sheet 3: 🏦 活力雙幣銀行＆獎勵券 -->
@@ -237,16 +253,20 @@
           <div class="bank-actions-row">
             <button id="btn-dep-20" class="mini-btn" type="button">存入活存 +20⭐</button>
             <button id="btn-wd-20" class="mini-btn" type="button">領出活存 -20⭐</button>
+            <button id="btn-fixed-30" class="mini-btn gold-mini" type="button">開 3 天定存 30⭐ (+6%)</button>
             <button id="btn-fixed-50" class="mini-btn gold-mini" type="button">開 7 天定存 50⭐ (+15%)</button>
           </div>
 
-          <h3 class="sub-heading">📒 活力存摺明細</h3>
+          <h3 class="sub-heading">🔒 我的定存清單（到期領本利，急用也可提前解約領回本金）</h3>
+          <div id="fixed-deposit-list" class="fixed-deposit-list"></div>
+
+          <h3 class="sub-heading">📒 跨科共通活力存摺明細</h3>
           <div id="ledger-list" class="ledger-list"></div>
         </div>
 
         <div id="bank-tab-coupons" class="bank-section" hidden>
           <div class="honor-banner">
-            <span>🏅 目前可用體能榮譽點：</span>
+            <span>🏅 目前可用跨科榮譽點：</span>
             <strong id="coupon-honor-bal">20 🏅</strong>
           </div>
           <div id="coupon-list" class="coupon-list"></div>
@@ -257,7 +277,10 @@
       <div id="sheet-safety" class="sheet-body" hidden>
         <div class="safety-card">
           <div class="safety-head">
-            <span id="safety-tag" class="mini-tag">🔥 熱傷害警報</span>
+            <div class="safety-tags">
+              <span id="safety-tag" class="mini-tag">🔥 熱傷害警報</span>
+              <span id="safety-cap-badge" class="mini-tag cap-open">✨ 今日首答 +15⭐</span>
+            </div>
             <button id="btn-safety-tts" class="mini-btn" type="button">🔊 念給我聽</button>
           </div>
           <p id="safety-msg" class="safety-msg"></p>
@@ -277,15 +300,30 @@
           <button id="btn-reopen-setup" class="mini-btn" type="button">✏️ 切換年級／職業</button>
         </div>
 
+        <div class="passport-card">
+          <div class="passport-top">
+            <strong>🌐 跨學院共通帳號護照（已升級雙層架構）</strong>
+            <span class="mini-tag cap-open">✓ 跨科互通就緒</span>
+          </div>
+          <p id="passport-desc">帳號層 <code>magic_academy_account_v1</code>（勇者、12 神獸、活力銀行）與科目層 <code>pe</code> 已獨立儲存，未來數學／國語／英語學院將自動共用同一隻神獸與銀行！</p>
+        </div>
+
         <h3 class="sub-heading">📊 健體五大領域成長雷達</h3>
         <div id="mastery-bars" class="mastery-bars"></div>
 
         <h3 class="sub-heading">🧠 錯因反思分析（給老師與家長的貼心觀察）</h3>
         <div id="reflection-report" class="reflection-report"></div>
 
-        <h3 class="sub-heading">💾 本機資料備份與還原（100% 離線不外洩個資）</h3>
+        <h3 class="sub-heading">🔐 老師／家長簽核密碼設定（預設 1234）</h3>
+        <div class="pin-change-row">
+          <input id="pin-old-input" type="password" inputmode="numeric" maxlength="4" placeholder="舊密碼" aria-label="舊密碼" />
+          <input id="pin-new-input" type="password" inputmode="numeric" maxlength="4" placeholder="新 4 位數密碼" aria-label="新密碼" />
+          <button id="btn-change-pin" class="mini-btn gold-mini" type="button">更新密碼</button>
+        </div>
+
+        <h3 class="sub-heading">💾 跨科整合資料備份與還原（100% 離線不外洩個資）</h3>
         <div class="backup-row">
-          <button id="btn-export-save" class="mini-btn" type="button">⬇️ 匯出學習紀錄檔 (.json)</button>
+          <button id="btn-export-save" class="mini-btn" type="button">⬇️ 匯出整合學習紀錄檔 (.json)</button>
           <label class="mini-btn">
             ⬆️ 匯入還原紀錄
             <input id="import-save-input" type="file" accept=".json" hidden />
