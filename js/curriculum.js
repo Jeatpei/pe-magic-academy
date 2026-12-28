@@ -87,7 +87,7 @@ export const REFLECTION_REASONS = [
 export const QUESTIONS = [
   // ===== 1. FITNESS (體能與競技) =====
   {
-    id: 'f_l1', realm: 'fitness', tier: 'low',
+    id: 'f_l1', realm: 'fitness', tier: 'low', conceptTag: 'pe_warmup',
     q: '上體育課開始跑步或玩遊戲之前，最應該先完成哪一件事？',
     opts: [
       '跟著老師做暖身操活動關節',
@@ -100,7 +100,7 @@ export const QUESTIONS = [
     exp: '運動前做 5–10 分鐘溫和暖身操可提升體溫與關節活動度，降低拉傷與跌倒風險。'
   },
   {
-    id: 'f_l2', realm: 'fitness', tier: 'low',
+    id: 'f_l2', realm: 'fitness', tier: 'low', conceptTag: 'pe_running_form',
     q: '在操場跑步時，雙手怎麼擺動最能保持平衡又省力？',
     opts: [
       '把雙手放進褲子口袋裡',
@@ -113,7 +113,7 @@ export const QUESTIONS = [
     exp: '手肘微彎約 90 度並自然前後擺動，能幫助身體保持平衡與穩定推進。'
   },
   {
-    id: 'f_l3', realm: 'fitness', tier: 'low',
+    id: 'f_l3', realm: 'fitness', tier: 'low', conceptTag: 'pe_jump_rope',
     q: '練習跳繩每次落地時，哪一種落腳方式最能保護膝蓋和腳踝？',
     opts: [
       '用整個腳跟重重往下踩可以站得更穩固',
@@ -126,7 +126,7 @@ export const QUESTIONS = [
     exp: '前腳掌輕落配合膝蓋微彎就像裝了彈簧，能吸收衝擊力保護下肢關節。'
   },
   {
-    id: 'f_l4', realm: 'fitness', tier: 'low',
+    id: 'f_l4', realm: 'fitness', tier: 'low', conceptTag: 'pe_cooldown',
     q: '剛跑完步氣喘吁吁、心跳很快的時候，馬上怎麼做對身體最好？',
     opts: [
       '立刻直接躺平在跑道地板上吹風休息',
@@ -140,7 +140,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'f_m1', realm: 'fitness', tier: 'mid',
+    id: 'f_m1', realm: 'fitness', tier: 'mid', conceptTag: 'pe_flexibility',
     q: '國小體適能測驗中的「坐姿體前彎」，主要是檢測哪一項能力？',
     opts: [
       '下背與腿後肌群的柔軟度',
@@ -153,7 +153,7 @@ export const QUESTIONS = [
     exp: '坐姿體前彎測量下背部與大腿後肌群的柔軟度，柔軟度好能減少運動拉傷。'
   },
   {
-    id: 'f_m2', realm: 'fitness', tier: 'mid',
+    id: 'f_m2', realm: 'fitness', tier: 'mid', conceptTag: 'pe_jump_rope',
     q: '調整個人跳繩長度時，哪一個標準甩起來最順手、不易絆腳？',
     opts: [
       '踩中點握把要超過頭頂',
@@ -166,7 +166,7 @@ export const QUESTIONS = [
     exp: '踩住繩子中點時，握把高度落在胸口至腋下之間最合適，轉動半徑最順暢。'
   },
   {
-    id: 'f_m3', realm: 'fitness', tier: 'mid',
+    id: 'f_m3', realm: 'fitness', tier: 'mid', conceptTag: 'pe_cooldown',
     q: '運動結束進行靜態收操拉筋時，每個伸展動作應該怎麼做最有效？',
     opts: [
       '配合快速用力震盪彈跳三秒再馬上換腳',
@@ -179,7 +179,7 @@ export const QUESTIONS = [
     exp: '靜態伸展停留 15–30 秒並保持自然呼吸，可有效放鬆緊繃肌群、減輕痠痛。'
   },
   {
-    id: 'f_m4', realm: 'fitness', tier: 'mid',
+    id: 'f_m4', realm: 'fitness', tier: 'mid', conceptTag: 'pe_side_stitch',
     q: '跑步途中突然覺得側腹刺痛（俗稱岔氣），下列處理方式何者正確？',
     opts: [
       '立刻加快跑步速度用衝刺把刺痛感壓下去',
@@ -193,7 +193,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'f_h1', realm: 'fitness', tier: 'high',
+    id: 'f_h1', realm: 'fitness', tier: 'high', conceptTag: 'pe_cardio_endurance',
     q: '國小高年級測驗的「800 公尺跑走」，主要評估體適能哪一項要素？',
     opts: [
       '持續供氧的心肺耐力',
@@ -206,7 +206,7 @@ export const QUESTIONS = [
     exp: '800 公尺是有氧耐力測驗，主要反映心肺與循環系統持續輸送氧氣給肌肉的能力。'
   },
   {
-    id: 'f_h2', realm: 'fitness', tier: 'high',
+    id: 'f_h2', realm: 'fitness', tier: 'high', conceptTag: 'pe_cardio_pacing',
     q: '參加 800 公尺跑走想刷新個人最佳紀錄，哪一種配速策略最科學？',
     opts: [
       '第一圈百米全速衝刺甩開對手',
@@ -219,7 +219,7 @@ export const QUESTIONS = [
     exp: '均勻配速（Even Split）能避免乳酸過早堆積，保留體力在最後彎道衝線成績最穩。'
   },
   {
-    id: 'f_h3', realm: 'fitness', tier: 'high',
+    id: 'f_h3', realm: 'fitness', tier: 'high', conceptTag: 'pe_sh150',
     q: '教育部推動的「SH150 方案」，鼓勵學生每週在校累計運動至少幾分鐘？',
     opts: [
       '每週在校累計運動滿 60 分鐘即達標',
@@ -232,7 +232,7 @@ export const QUESTIONS = [
     exp: 'SH150 代表除體育課外，每週在校規律運動累積達 150 分鐘以上，有助體能與專注。'
   },
   {
-    id: 'f_h4', realm: 'fitness', tier: 'high',
+    id: 'f_h4', realm: 'fitness', tier: 'high', conceptTag: 'pe_core_strength',
     q: '體適能中的「仰臥捲腹（或仰臥起坐）」，主要訓練與檢測哪個部位？',
     opts: [
       '手腕與前臂的瞬間抓握力量',
@@ -247,7 +247,7 @@ export const QUESTIONS = [
 
   // ===== 2. BALLS (球類戰術與合作) =====
   {
-    id: 'b_l1', realm: 'balls', tier: 'low',
+    id: 'b_l1', realm: 'balls', tier: 'low', conceptTag: 'pe_ball_catching',
     q: '和同學練習雙人傳接球時，為了穩穩接住球不戳傷手指，應該怎麼做？',
     opts: [
       '眼看球並張手順勢收球緩衝',
@@ -260,7 +260,7 @@ export const QUESTIONS = [
     exp: '盯緊球體並伸出雙手順勢緩衝收球，最能穩穩接球並預防手指吃蘿蔔乾。'
   },
   {
-    id: 'b_l2', realm: 'balls', tier: 'low',
+    id: 'b_l2', realm: 'balls', tier: 'low', conceptTag: 'pe_dodgeball_rules',
     q: '國小躲避球規則中，為了保護安全，被球砸到哪個部位「不算」出局？',
     opts: [
       '被打到背部中央',
@@ -273,7 +273,7 @@ export const QUESTIONS = [
     exp: '國小躲避球規定擊中頭部與臉部不算犯規出局，且嚴禁故意朝同學頭臉擲球。'
   },
   {
-    id: 'b_l3', realm: 'balls', tier: 'low',
+    id: 'b_l3', realm: 'balls', tier: 'low', conceptTag: 'pe_dribbling',
     q: '在籃球場練習原地運球時，用手的哪一個部位控球最不容易讓球亂飛？',
     opts: [
       '用整個手掌心用力拍打球面發出大聲響',
@@ -286,7 +286,7 @@ export const QUESTIONS = [
     exp: '以指腹與手腕柔和推送控球，能精準掌握運球方向、高度與節奏。'
   },
   {
-    id: 'b_l4', realm: 'balls', tier: 'low',
+    id: 'b_l4', realm: 'balls', tier: 'low', conceptTag: 'pe_sportsmanship',
     q: '班際球類比賽結束哨音響起後，哪一種行為最展現運動家風度？',
     opts: [
       '贏球後對著落敗的對手做鬼臉大聲嘲笑炫耀',
@@ -300,7 +300,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'b_m1', realm: 'balls', tier: 'mid',
+    id: 'b_m1', realm: 'balls', tier: 'mid', conceptTag: 'pe_teeball_rules',
     q: '打國小「樂樂棒球」把球擊出界內後，打者應該照哪一個方向跑壘？',
     opts: [
       '逆時針方向先往一壘跑',
@@ -313,7 +313,7 @@ export const QUESTIONS = [
     exp: '棒球與樂樂棒球均採逆時針跑壘順序：本壘 → 一壘 → 二壘 → 三壘 → 回本壘得分。'
   },
   {
-    id: 'b_m2', realm: 'balls', tier: 'mid',
+    id: 'b_m2', realm: 'balls', tier: 'mid', conceptTag: 'pe_teeball_rules',
     q: '樂樂棒球比賽中，打者擊出的高飛球在「落地前」就被守備員穩穩接住，結果是？',
     opts: [
       '打者免費前進二壘',
@@ -326,7 +326,7 @@ export const QUESTIONS = [
     exp: '飛球在落地前被守備員確實接捕稱為「接殺（Fly Out）」，打者直接出局。'
   },
   {
-    id: 'b_m3', realm: 'balls', tier: 'mid',
+    id: 'b_m3', realm: 'balls', tier: 'mid', conceptTag: 'pe_dodgeball_tactics',
     q: '躲避球內場隊員想提升閃躲成功率，最聰明的場上站位觀念是？',
     opts: [
       '全隊緊緊抱在一起站在中線旁互相掩護',
@@ -339,7 +339,7 @@ export const QUESTIONS = [
     exp: '分散站位並正面對向持球者，能保持寬闊視野看清內外場傳球，降低雙殺風險。'
   },
   {
-    id: 'b_m4', realm: 'balls', tier: 'mid',
+    id: 'b_m4', realm: 'balls', tier: 'mid', conceptTag: 'pe_basketball_rules',
     q: '籃球比賽中，進攻球員雙手抱球停球後，沒有運球卻走了三步，這屬於什麼？',
     opts: [
       '合法的進攻上籃切入得分動作',
@@ -353,7 +353,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'b_h1', realm: 'balls', tier: 'high',
+    id: 'b_h1', realm: 'balls', tier: 'high', conceptTag: 'pe_volleyball_rules',
     q: '正式排球比賽中，同一隊把球擊過網之前（不含攔網），最多能連續觸球幾次？',
     opts: [
       '最多 3 次（接球、舉球、攻擊）',
@@ -366,7 +366,7 @@ export const QUESTIONS = [
     exp: '排球每隊最多擊球 3 次過網，且同一位球員不可連續觸球兩次（攔網除外）。'
   },
   {
-    id: 'b_h2', realm: 'balls', tier: 'high',
+    id: 'b_h2', realm: 'balls', tier: 'high', conceptTag: 'pe_basketball_defense',
     q: '籃球防守時要求「降低重心、雙腳微彎橫向滑步」，最主要的戰術用意是？',
     opts: [
       '方便伸手拉扯對手球衣',
@@ -379,7 +379,7 @@ export const QUESTIONS = [
     exp: '低重心滑步能避免雙腳打結失去平衡，隨時跟防切入並舉手干擾外線投籃。'
   },
   {
-    id: 'b_h3', realm: 'balls', tier: 'high',
+    id: 'b_h3', realm: 'balls', tier: 'high', conceptTag: 'pe_badminton_rules',
     q: '羽球比賽發球瞬間，依規則球拍擊球點與球體位置應注意哪一項規定？',
     opts: [
       '球必須高舉過頭頂再用力往下殺過球網',
@@ -392,7 +392,7 @@ export const QUESTIONS = [
     exp: '羽球發球禁止過高下壓扣發，必須在規定高度以下流暢擊出並落入對角發球區。'
   },
   {
-    id: 'b_h4', realm: 'balls', tier: 'high',
+    id: 'b_h4', realm: 'balls', tier: 'high', conceptTag: 'pe_team_comm',
     q: '團體球賽暫時落後時，場上隊友哪一種溝通方式最能幫助全隊穩住逆轉？',
     opts: [
       '立刻大聲點名剛剛失誤的隊友檢討他的錯',
@@ -407,7 +407,7 @@ export const QUESTIONS = [
 
   // ===== 3. NUTRITION (營養與成長健康) =====
   {
-    id: 'n_l1', realm: 'nutrition', tier: 'low',
+    id: 'n_l1', realm: 'nutrition', tier: 'low', conceptTag: 'pe_eye_care',
     q: '為了預防近視保護靈魂之窗，閱讀或使用螢幕時應遵守哪個「護眼密碼」？',
     opts: [
       '3010：用眼 30 分鐘休息 10 分鐘',
@@ -420,7 +420,7 @@ export const QUESTIONS = [
     exp: '用眼 30 分鐘休息 10 分鐘望遠方，並配合每日戶外活動 120 分鐘是最有效護眼法。'
   },
   {
-    id: 'n_l2', realm: 'nutrition', tier: 'low',
+    id: 'n_l2', realm: 'nutrition', tier: 'low', conceptTag: 'pe_dental_care',
     q: '飯後與睡前使用「貝氏刷牙法」清潔牙齒時，牙刷應該怎麼拿最正確？',
     opts: [
       '刷毛垂直左右大力猛刷',
@@ -433,7 +433,7 @@ export const QUESTIONS = [
     exp: '貝氏刷牙法以 45 度角對準牙齦溝輕柔短距離震動刷淨，搭配牙線最能防蛀牙。'
   },
   {
-    id: 'n_l3', realm: 'nutrition', tier: 'low',
+    id: 'n_l3', realm: 'nutrition', tier: 'low', conceptTag: 'pe_hydration',
     q: '體育課流了很多汗覺得口渴，補充哪一種飲品最解渴又對身體零負擔？',
     opts: [
       '加滿珍珠與布丁的全糖冰奶茶最補能量',
@@ -446,7 +446,7 @@ export const QUESTIONS = [
     exp: '白開水吸收速度最快，不會造成血糖劇烈起伏或蛀牙，是學童補水首選。'
   },
   {
-    id: 'n_l4', realm: 'nutrition', tier: 'low',
+    id: 'n_l4', realm: 'nutrition', tier: 'low', conceptTag: 'pe_my_plate_dairy',
     q: '台灣「我的餐盤」口訣「每天早晚一杯奶」，主要補充骨骼成長需要的？',
     opts: [
       '大量的精緻砂糖與濃縮果糖',
@@ -460,7 +460,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'n_m1', realm: 'nutrition', tier: 'mid',
+    id: 'n_m1', realm: 'nutrition', tier: 'mid', conceptTag: 'pe_my_plate_produce',
     q: '依國健署「我的餐盤」均衡口訣，每餐水果與蔬菜的建議份量比例是？',
     opts: [
       '水果拳頭大、蔬菜比水果多一點',
@@ -473,7 +473,7 @@ export const QUESTIONS = [
     exp: '「每餐水果拳頭大、菜比水果多一點」可攝取充足維生素、礦物質與膳食纖維。'
   },
   {
-    id: 'n_m2', realm: 'nutrition', tier: 'mid',
+    id: 'n_m2', realm: 'nutrition', tier: 'mid', conceptTag: 'pe_sleep_growth',
     q: '國小學童每天睡足幾小時，最有助於「生長激素」分泌與隔天學習專注？',
     opts: [
       '每天睡 5 至 6 小時就夠',
@@ -486,7 +486,7 @@ export const QUESTIONS = [
     exp: '學齡兒童每天建議睡足 9–11 小時，規律作息能讓生長激素充分分泌並增強記憶力。'
   },
   {
-    id: 'n_m3', realm: 'nutrition', tier: 'mid',
+    id: 'n_m3', realm: 'nutrition', tier: 'mid', conceptTag: 'pe_food_label',
     q: '挑選包裝點心查看「營養標示」時，哪兩項含量過高應盡量減少攝取？',
     opts: [
       '水溶性膳食纖維與豐富維生素 C',
@@ -499,7 +499,7 @@ export const QUESTIONS = [
     exp: '過量精緻糖與反式脂肪會增加代謝與心血管負擔，養成看營養標示的習慣很加分。'
   },
   {
-    id: 'n_m4', realm: 'nutrition', tier: 'mid',
+    id: 'n_m4', realm: 'nutrition', tier: 'mid', conceptTag: 'pe_protein_repair',
     q: '運動後想幫助肌肉修復與身體長壯，應該優先攝取哪一類「優質蛋白質」？',
     opts: [
       '高糖果凍、水果軟糖與甜巧克力棒',
@@ -513,7 +513,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'n_h1', realm: 'nutrition', tier: 'high',
+    id: 'n_h1', realm: 'nutrition', tier: 'high', conceptTag: 'pe_pre_game_fuel',
     q: '賽前約 1–2 小時想補充穩定能量又不增加腸胃負擔，選哪種餐點最好？',
     opts: [
       '香蕉或御飯糰等好消化碳水',
@@ -526,7 +526,7 @@ export const QUESTIONS = [
     exp: '香蕉、全麥吐司或飯糰可提供穩定碳水能量，避免高油炸物拖慢消化導致跑不動。'
   },
   {
-    id: 'n_h2', realm: 'nutrition', tier: 'high',
+    id: 'n_h2', realm: 'nutrition', tier: 'high', conceptTag: 'pe_puberty_respect',
     q: '進入青春期後，同學之間身高抽高、變聲與長痘痘的時間不同，正確態度是？',
     opts: [
       '發育較慢要趕快吃偏方',
@@ -539,7 +539,7 @@ export const QUESTIONS = [
     exp: '青春期第二性徵出現早晚因人而異，尊重身體界線、不嘲笑差異是成熟健康的表現。'
   },
   {
-    id: 'n_h3', realm: 'nutrition', tier: 'high',
+    id: 'n_h3', realm: 'nutrition', tier: 'high', conceptTag: 'pe_anti_vape',
     q: '關於外表香甜水果味、造型像玩具的「電子煙」，下列哪一項認知才正確？',
     opts: [
       '沒有焦油臭味所以對青少年肺部幾乎完全無害',
@@ -552,7 +552,7 @@ export const QUESTIONS = [
     exp: '台灣全面禁止電子煙！電子煙含尼古丁與多種化學毒物，極易成癮並損害發育中大腦。'
   },
   {
-    id: 'n_h4', realm: 'nutrition', tier: 'high',
+    id: 'n_h4', realm: 'nutrition', tier: 'high', conceptTag: 'pe_healthy_weight',
     q: '成長期學童想維持健康標準體位，最安全有效且長久的方法是哪一項？',
     opts: [
       '上網購買網紅推薦的快速瘦身代餐膠囊飲品',
@@ -567,7 +567,7 @@ export const QUESTIONS = [
 
   // ===== 4. SAFETY (運動安全與急救) =====
   {
-    id: 's_l1', realm: 'safety', tier: 'low',
+    id: 's_l1', realm: 'safety', tier: 'low', conceptTag: 'pe_listen_to_body',
     q: '上體育課跑步跑到一半突然頭暈、眼前發黑想吐，這時候該怎麼辦？',
     opts: [
       '立刻停下來告訴老師到陰涼處休息',
@@ -580,7 +580,7 @@ export const QUESTIONS = [
     exp: '頭暈想吐是身體的重要警訊，必須立即停止運動並告知師長，絕不可勉強硬撐。'
   },
   {
-    id: 's_l2', realm: 'safety', tier: 'low',
+    id: 's_l2', realm: 'safety', tier: 'low', conceptTag: 'pe_playground_safety',
     q: '下課在操場遊戲區玩溜滑梯和盪鞦韆時，哪一個習慣最能避免意外受傷？',
     opts: [
       '從滑梯出口逆向往上爬',
@@ -593,7 +593,7 @@ export const QUESTIONS = [
     exp: '遵守遊戲器材規則並避開盪鞦韆擺動範圍，能避免高速碰撞與墜落傷害。'
   },
   {
-    id: 's_l3', realm: 'safety', tier: 'low',
+    id: 's_l3', realm: 'safety', tier: 'low', conceptTag: 'pe_wound_cleaning',
     q: '在操場跌倒膝蓋擦傷流了一點血，最正確的第一步處理方式是？',
     opts: [
       '抓一把操場紅土蓋在傷口上幫助快速止血',
@@ -606,7 +606,7 @@ export const QUESTIONS = [
     exp: '先用乾淨清水或生理食鹽水沖洗沙粒，再由健康中心護理師消毒包紮可防感染。'
   },
   {
-    id: 's_l4', realm: 'safety', tier: 'low',
+    id: 's_l4', realm: 'safety', tier: 'low', conceptTag: 'pe_water_flash_flood',
     q: '跟家人去溪邊或海邊戲水時，看見哪一種變化應該立刻上岸遠離水面？',
     opts: [
       '岸邊樹梢飛來幾隻白鷺鷥停在枝頭休息看風景',
@@ -620,7 +620,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 's_m1', realm: 'safety', tier: 'mid',
+    id: 's_m1', realm: 'safety', tier: 'mid', conceptTag: 'pe_sprain_care',
     q: '打球不小心「翻船扭傷」腳踝且開始腫脹疼痛，現場第一時間最該做什麼？',
     opts: [
       '立刻停動、保護抬高並請護理師評估',
@@ -633,7 +633,7 @@ export const QUESTIONS = [
     exp: '扭傷初期內部微血管破裂，推揉或熱敷會加劇出血腫脹，應立即停動、保護抬高並就醫。'
   },
   {
-    id: 's_m2', realm: 'safety', tier: 'mid',
+    id: 's_m2', realm: 'safety', tier: 'mid', conceptTag: 'pe_heat_prevention',
     q: '豔陽天在戶外操場運動，哪一種做法最能有效預防熱衰竭與中暑？',
     opts: [
       '忍住不喝水減少流汗',
@@ -646,7 +646,7 @@ export const QUESTIONS = [
     exp: '每 15–20 分鐘少量補水、穿著淺色透氣衣物並善用陰涼處休息，是防熱傷害關鍵。'
   },
   {
-    id: 's_m3', realm: 'safety', tier: 'mid',
+    id: 's_m3', realm: 'safety', tier: 'mid', conceptTag: 'pe_cramp_relief',
     q: '運動或游泳時突然發生「小腿抽筋」，最安全有效的現場舒緩步驟是？',
     opts: [
       '用力拍打水面並快速狂踢雙腳把緊繃筋踢開',
@@ -659,7 +659,7 @@ export const QUESTIONS = [
     exp: '小腿抽筋時切勿慌張，上岸後緩慢將腳尖往身體方向扳回伸展，即可逐漸解除痙攣。'
   },
   {
-    id: 's_m4', realm: 'safety', tier: 'mid',
+    id: 's_m4', realm: 'safety', tier: 'mid', conceptTag: 'pe_drowning_rescue',
     q: '目擊同伴意外落水時，遵守救溺五步「叫、叫、伸、拋、划」的第一原則是？',
     opts: [
       '自己立刻跳下深水區從背後用力抱住落水同伴',
@@ -673,7 +673,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 's_h1', realm: 'safety', tier: 'high',
+    id: 's_h1', realm: 'safety', tier: 'high', conceptTag: 'pe_peace_love',
     q: '最新運動傷害處理原則「PEACE & LOVE」中，受傷初期的 P 與 E 代表？',
     opts: [
       'Protect 保護、Elevate 抬高患部',
@@ -686,7 +686,7 @@ export const QUESTIONS = [
     exp: '現代運動醫學 PEACE & LOVE 強調初期先保護患部、抬高消腫並避免亂推揉。'
   },
   {
-    id: 's_h2', realm: 'safety', tier: 'high',
+    id: 's_h2', realm: 'safety', tier: 'high', conceptTag: 'pe_cpr_aed',
     q: '急救口訣「叫、叫、壓、電」中，確認昏倒者無意識無正常呼吸後的「壓、電」是？',
     opts: [
       '按壓手臂並打開室內電燈',
@@ -699,7 +699,7 @@ export const QUESTIONS = [
     exp: '撥打 119 後立即施作每分鐘 100–120 下胸部按壓並盡快使用 AED，能大幅提升存活率。'
   },
   {
-    id: 's_h3', realm: 'safety', tier: 'high',
+    id: 's_h3', realm: 'safety', tier: 'high', conceptTag: 'pe_health_scam',
     q: '網路廣告宣稱「喝這瓶神水免運動，七天長高十公分、跑得跟國手一樣快」，你應？',
     opts: [
       '先用壓歲錢買一盒試試看效果不錯再推薦同學',
@@ -712,7 +712,7 @@ export const QUESTIONS = [
     exp: '宣稱免運動速效長高或變強的網路商品皆屬誇大不實甚至含違法成分，切勿購買。'
   },
   {
-    id: 's_h4', realm: 'safety', tier: 'high',
+    id: 's_h4', realm: 'safety', tier: 'high', conceptTag: 'pe_nosebleed_care',
     q: '同學突然流鼻血時，最安全且能有效止血的現場正確姿勢是？',
     opts: [
       '立刻把頭大大往後仰讓鼻血順勢流回喉嚨吞下去',
@@ -727,7 +727,7 @@ export const QUESTIONS = [
 
   // ===== 5. MIND (心理韌性與品格) =====
   {
-    id: 'm_l1', realm: 'mind', tier: 'low',
+    id: 'm_l1', realm: 'mind', tier: 'low', conceptTag: 'pe_loss_resilience',
     q: '大隊接力不小心掉棒害班上輸掉比賽，心裡好自責想哭時，哪種調適最好？',
     opts: [
       '深呼吸接納難過，約隊友下次一起練',
@@ -740,7 +740,7 @@ export const QUESTIONS = [
     exp: '接納失落情緒並透過深呼吸冷靜下來，把經驗轉化為下次練習的動力就是心理韌性。'
   },
   {
-    id: 'm_l2', realm: 'mind', tier: 'low',
+    id: 'm_l2', realm: 'mind', tier: 'low', conceptTag: 'pe_emotion_red_light',
     q: '跟同學起爭執氣到快發脾氣時，運用「情緒紅綠燈」的第一步「紅燈」是指？',
     opts: [
       '先用力大喊把對方壓制住',
@@ -753,7 +753,7 @@ export const QUESTIONS = [
     exp: '「紅燈停」能幫我們在生氣瞬間煞車冷靜，避免做出傷害友誼又讓自己後悔的衝動舉動。'
   },
   {
-    id: 'm_l3', realm: 'mind', tier: 'low',
+    id: 'm_l3', realm: 'mind', tier: 'low', conceptTag: 'pe_inclusion',
     q: '體育課自由分組時，看見有同學落單站在旁邊不知所措，最溫暖的做法是？',
     opts: [
       '假裝專心蹲下來綁鞋帶完全不要跟他對到眼神避免尷尬',
@@ -766,7 +766,7 @@ export const QUESTIONS = [
     exp: '主動關懷並邀請落單同學加入，能營造安全友善的班級氣氛，讓每個人都愛上運動。'
   },
   {
-    id: 'm_l4', realm: 'mind', tier: 'low',
+    id: 'm_l4', realm: 'mind', tier: 'low', conceptTag: 'pe_sleep_hygiene',
     q: '下列哪一種放學後的生活習慣，最能幫助放鬆心情、晚上快速入睡？',
     opts: [
       '關掉房間電燈躲在棉被裡連續滑手機短影片到半夜',
@@ -780,7 +780,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'm_m1', realm: 'mind', tier: 'mid',
+    id: 'm_m1', realm: 'mind', tier: 'mid', conceptTag: 'pe_anti_bullying',
     q: '看到同學在教室或網路群組一直被惡意取難聽綽號排擠，身為旁觀者最好？',
     opts: [
       '不加入嘲笑、關心同學並向師長通報',
@@ -793,7 +793,7 @@ export const QUESTIONS = [
     exp: '拒絕附和霸凌、給予支持並即時通知師長介入，是保護同學與終止霸凌最關鍵的力量。'
   },
   {
-    id: 'm_m2', realm: 'mind', tier: 'mid',
+    id: 'm_m2', realm: 'mind', tier: 'mid', conceptTag: 'pe_growth_mindset',
     q: '練習跳繩二迴旋或投籃連續失敗十次，哪一種「成長型思維」最能幫你進步？',
     opts: [
       '承認沒天分直接放棄練習',
@@ -806,7 +806,7 @@ export const QUESTIONS = [
     exp: '「我只是還沒學會」能啟動大腦尋找具體改進策略，是所有頂尖運動員突破瓶頸的秘密。'
   },
   {
-    id: 'm_m3', realm: 'mind', tier: 'mid',
+    id: 'm_m3', realm: 'mind', tier: 'mid', conceptTag: 'pe_pre_game_calm',
     q: '站上起跑線或比賽前緊張到心跳加速、手心冒汗，哪個方法最能快速穩住？',
     opts: [
       '不斷在心裡重複想著萬一等一下跌倒出糗該怎麼辦',
@@ -819,7 +819,7 @@ export const QUESTIONS = [
     exp: '深慢腹式呼吸能啟動副交感神經降低心率，搭配正向自我對話能找回最佳專注狀態。'
   },
   {
-    id: 'm_m4', realm: 'mind', tier: 'mid',
+    id: 'm_m4', realm: 'mind', tier: 'mid', conceptTag: 'pe_conflict_solving',
     q: '班際比賽前和隊友討論戰術時意見不合吵起來，哪種處理方式最成熟？',
     opts: [
       '比賽看誰講話音量最大聲就全部照著那個同學的做',
@@ -833,7 +833,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'm_h1', realm: 'mind', tier: 'high',
+    id: 'm_h1', realm: 'mind', tier: 'high', conceptTag: 'pe_screen_balance',
     q: '發現自己一放學就停不下來狂滑短影音影響功課與睡眠，如何找回主導權？',
     opts: [
       '訂時間約定、設鬧鐘並用運動替代',
@@ -846,7 +846,7 @@ export const QUESTIONS = [
     exp: '設定計時界線並用打球、騎車等真實樂趣取代無意識滑動，是最有效戒除螢幕依賴的方法。'
   },
   {
-    id: 'm_h2', realm: 'mind', tier: 'high',
+    id: 'm_h2', realm: 'mind', tier: 'high', conceptTag: 'pe_peer_refusal',
     q: '好朋友約你去做危險或違規的事（如偷試電子煙、去深潭跳水），怎麼拒絕最有智慧？',
     opts: [
       '怕被笑膽小只好勉強試一次',
@@ -859,7 +859,7 @@ export const QUESTIONS = [
     exp: '清楚堅定表達立場、轉移安全替代方案或直接離開現場，是高年級必備的自我保護技巧。'
   },
   {
-    id: 'm_h3', realm: 'mind', tier: 'high',
+    id: 'm_h3', realm: 'mind', tier: 'high', conceptTag: 'pe_exercise_brain',
     q: '現代腦科學研究發現「規律有氧運動」對學童的大腦學習有什麼影響？',
     opts: [
       '運動會消耗掉大腦全部葡萄糖反而讓記憶力越來越差',
@@ -872,7 +872,7 @@ export const QUESTIONS = [
     exp: '科學證實規律有氧運動能促進海馬迴神經元成長，顯著提升專注力、記憶力與抗壓性。'
   },
   {
-    id: 'm_h4', realm: 'mind', tier: 'high',
+    id: 'm_h4', realm: 'mind', tier: 'high', conceptTag: 'pe_help_seeking',
     q: '當壓力太大或心情低落持續好幾天、自己怎麼調適都好不起來時，最勇敢的做法是？',
     opts: [
       '把所有煩惱全部悶在心裡假裝沒事不要去麻煩任何人',
@@ -888,7 +888,7 @@ export const QUESTIONS = [
   // ===== EXPANSION WAVE (+60 BALANCED QUESTIONS -> 120 TOTAL, 40 PER GRADE TIER!) =====
   // --- FITNESS +12 ---
   {
-    id: 'f_l5', realm: 'fitness', tier: 'low',
+    id: 'f_l5', realm: 'fitness', tier: 'low', conceptTag: 'pe_standing_jump',
     q: '立定跳遠準備起跳前，雙手和膝蓋應該怎麼配合才跳得又穩又遠？',
     opts: [
       '雙手往後擺動並微蹲膝蓋蓄力',
@@ -901,7 +901,7 @@ export const QUESTIONS = [
     exp: '起跳前微蹲屈膝並將雙手後擺，往前上方用力擺臂起跳能產生最大推進力。'
   },
   {
-    id: 'f_l6', realm: 'fitness', tier: 'low',
+    id: 'f_l6', realm: 'fitness', tier: 'low', conceptTag: 'pe_balance',
     q: '在操場走平衡木或練習單腳站立時，眼睛看著哪裡身體最不容易搖晃？',
     opts: [
       '一直低頭盯著腳尖',
@@ -914,7 +914,7 @@ export const QUESTIONS = [
     exp: '視線鎖定前方固定目標搭配雙臂側展，能幫助小腦穩定重心、提升平衡感。'
   },
   {
-    id: 'f_l7', realm: 'fitness', tier: 'low',
+    id: 'f_l7', realm: 'fitness', tier: 'low', conceptTag: 'pe_tumbling_safety',
     q: '體育課練習前滾翻時，下巴應該怎麼收才不會壓迫到脖子？',
     opts: [
       '把頭用力往後仰看天花板可以滾得更直更遠',
@@ -927,7 +927,7 @@ export const QUESTIONS = [
     exp: '前滾翻時收下巴看肚臍、以肩背著墊圓滑滾動，才能保護頸椎並順利起身。'
   },
   {
-    id: 'f_l8', realm: 'fitness', tier: 'low',
+    id: 'f_l8', realm: 'fitness', tier: 'low', conceptTag: 'pe_sport_gear',
     q: '上體育課應該穿哪一種鞋子，跑跳時最能抓地防滑又保護腳踝？',
     opts: [
       '穿起來寬鬆涼爽又方便穿脫的塑膠海灘拖鞋',
@@ -941,7 +941,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'f_m5', realm: 'fitness', tier: 'mid',
+    id: 'f_m5', realm: 'fitness', tier: 'mid', conceptTag: 'pe_relay_baton',
     q: '進行大隊接力「上挑式」或「下壓式」傳接棒時，接棒者何時開始起跑最流暢？',
     opts: [
       '上一棒接近預跑記號線時提前加速',
@@ -954,7 +954,7 @@ export const QUESTIONS = [
     exp: '利用接力區提前預跑加速，讓傳接雙方維持相近速度完成交棒，能省下大量秒數。'
   },
   {
-    id: 'f_m6', realm: 'fitness', tier: 'mid',
+    id: 'f_m6', realm: 'fitness', tier: 'mid', conceptTag: 'pe_breathing_rhythm',
     q: '練習開合跳或折返跑想提升心肺能力，哪一種呼吸方式最不容易喘不過氣？',
     opts: [
       '每跳十下就憋氣五秒',
@@ -967,7 +967,7 @@ export const QUESTIONS = [
     exp: '規律且深沉的鼻吸口吐能穩定供給肌肉氧氣，延緩疲勞與側腹岔氣。'
   },
   {
-    id: 'f_m7', realm: 'fitness', tier: 'mid',
+    id: 'f_m7', realm: 'fitness', tier: 'mid', conceptTag: 'pe_explosive_power',
     q: '體適能測驗中的「立定跳遠」主要是測量哪一項關鍵運動能力？',
     opts: [
       '上肢雙手連續拉起單槓時的持續最大握力值',
@@ -980,7 +980,7 @@ export const QUESTIONS = [
     exp: '立定跳遠檢測下肢肌群的瞬發力（爆發力），是衝刺、跳高與球類起跳的基礎。'
   },
   {
-    id: 'f_m8', realm: 'fitness', tier: 'mid',
+    id: 'f_m8', realm: 'fitness', tier: 'mid', conceptTag: 'pe_posture_core',
     q: '平常寫功課或看平板容易駝背，哪一項動作最能幫助練出挺拔好姿勢？',
     opts: [
       '每天把下巴往前伸長低頭滑手機長達兩小時',
@@ -994,7 +994,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'f_h5', realm: 'fitness', tier: 'high',
+    id: 'f_h5', realm: 'fitness', tier: 'high', conceptTag: 'pe_fitt_principle',
     q: '規劃每週體能訓練的「FITT 原則」中，字母 I（Intensity）代表的是？',
     opts: [
       '每次運動時的強度高低',
@@ -1007,7 +1007,7 @@ export const QUESTIONS = [
     exp: 'FITT 原則包含頻率（Frequency）、強度（Intensity）、時間（Time）與類型（Type）。'
   },
   {
-    id: 'f_h6', realm: 'fitness', tier: 'high',
+    id: 'f_h6', realm: 'fitness', tier: 'high', conceptTag: 'pe_dynamic_warmup',
     q: '運動前做「動態暖身」（如高抬腿、跨步轉體）相較靜態久拉，主要優勢是？',
     opts: [
       '可以省下跑步流汗時間',
@@ -1020,7 +1020,7 @@ export const QUESTIONS = [
     exp: '動態暖身能快速提升血液循環與神經啟動效率，同時維持肌肉彈性，比運動前久拉更適合。'
   },
   {
-    id: 'f_h7', realm: 'fitness', tier: 'high',
+    id: 'f_h7', realm: 'fitness', tier: 'high', conceptTag: 'pe_intensity_check',
     q: '高年級進行中等強度有氧運動時，用「說話測試」判斷最剛好的喘氣程度是？',
     opts: [
       '輕鬆到能一邊跑步一邊高聲唱完一整首流行歌',
@@ -1033,7 +1033,7 @@ export const QUESTIONS = [
     exp: '中等強度有氧運動時會微喘出汗，能正常說出簡短句子但唱不了歌，對心肺最有效。'
   },
   {
-    id: 'f_h8', realm: 'fitness', tier: 'high',
+    id: 'f_h8', realm: 'fitness', tier: 'high', conceptTag: 'pe_sprint_start',
     q: '田徑短跑蹲踞式起跑聽到「預備（Set）」口令時，身體重心應該如何調整？',
     opts: [
       '雙手離開起跑線並立刻站起來往前大步慢跑',
@@ -1048,7 +1048,7 @@ export const QUESTIONS = [
 
   // --- BALLS +12 ---
   {
-    id: 'b_l5', realm: 'balls', tier: 'low',
+    id: 'b_l5', realm: 'balls', tier: 'low', conceptTag: 'pe_soccer_passing',
     q: '在操場練習用腳傳足球給對面的同學，用腳的哪一個部位踢出去最容易準確？',
     opts: [
       '用足弓內側平穩推踢球面',
@@ -1061,7 +1061,7 @@ export const QUESTIONS = [
     exp: '腳內側（足弓）接觸面積大且容易控制方向，是足球入門短傳最精準的方法。'
   },
   {
-    id: 'b_l6', realm: 'balls', tier: 'low',
+    id: 'b_l6', realm: 'balls', tier: 'low', conceptTag: 'pe_dodgeball_catch',
     q: '打躲避球時如果不小心接到對面飛來的強力球，該怎麼動作最穩又不被彈掉？',
     opts: [
       '伸直雙手往前把球拍開',
@@ -1074,7 +1074,7 @@ export const QUESTIONS = [
     exp: '雙手合抱進胸腹並微蹲卸力，可防止球彈出界造成出局，也能立刻發動反擊。'
   },
   {
-    id: 'b_l7', realm: 'balls', tier: 'low',
+    id: 'b_l7', realm: 'balls', tier: 'low', conceptTag: 'pe_passing_safety',
     q: '體育課進行雙人胸前傳籃球時，傳球前應該先確認哪一件事最安全？',
     opts: [
       '把球高高丟向空中讓它掉在同學頭頂上方彈跳',
@@ -1087,7 +1087,7 @@ export const QUESTIONS = [
     exp: '傳球前先呼叫隊友並確認眼神注視，能大幅減少被突襲砸傷臉部或手指的意外。'
   },
   {
-    id: 'b_l8', realm: 'balls', tier: 'low',
+    id: 'b_l8', realm: 'balls', tier: 'low', conceptTag: 'pe_equipment_care',
     q: '使用完羽球拍、樂樂棒與躲避球準備下課時，哪一個做法才是負責任的小球員？',
     opts: [
       '把球拍和球直接丟在草地上等下一班自己收',
@@ -1101,7 +1101,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'b_m5', realm: 'balls', tier: 'mid',
+    id: 'b_m5', realm: 'balls', tier: 'mid', conceptTag: 'pe_teeball_safety',
     q: '打樂樂棒球時，打擊者揮棒把球打出去後，手中的泡棉球棒應該怎麼處理？',
     opts: [
       '把球棒輕放回本壘區再起跑',
@@ -1114,7 +1114,7 @@ export const QUESTIONS = [
     exp: '擊球後不可亂甩球棒（甩棒危險且可能判出局），應順手輕放於本壘旁再全力衝壘。'
   },
   {
-    id: 'b_m6', realm: 'balls', tier: 'mid',
+    id: 'b_m6', realm: 'balls', tier: 'mid', conceptTag: 'pe_table_tennis',
     q: '在桌球桌前練習正手平擊球時，持拍手與腳步站姿哪一種最利於穩定回球？',
     opts: [
       '雙腳併攏站直完全不動',
@@ -1127,7 +1127,7 @@ export const QUESTIONS = [
     exp: '膝蓋微屈、重心前傾與小碎步移位能讓擊球點更穩定，大幅提高桌球連續對打回合數。'
   },
   {
-    id: 'b_m7', realm: 'balls', tier: 'mid',
+    id: 'b_m7', realm: 'balls', tier: 'mid', conceptTag: 'pe_basketball_rules',
     q: '籃球比賽中，運球停球雙手持球後又再次開始運球，裁判吹哨判定這叫什麼？',
     opts: [
       '完美的三分球外線投籃得分並加罰一球獎勵',
@@ -1140,7 +1140,7 @@ export const QUESTIONS = [
     exp: '收球後只能傳球或投籃，不可再次運球，否則構成「兩次運球違例」並交出球權。'
   },
   {
-    id: 'b_m8', realm: 'balls', tier: 'mid',
+    id: 'b_m8', realm: 'balls', tier: 'mid', conceptTag: 'pe_volleyball_pass',
     q: '排球低手接發球（墊球）時，雙手手腕與手臂應該用哪個位置觸球最平穩？',
     opts: [
       '用兩隻大拇指尖端用力把來球往上彈出去',
@@ -1154,7 +1154,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'b_h5', realm: 'balls', tier: 'high',
+    id: 'b_h5', realm: 'balls', tier: 'high', conceptTag: 'pe_give_and_go',
     q: '籃球團隊進攻戰術「傳切配合（Give and Go）」的核心步驟是？',
     opts: [
       '把球傳給隊友後立刻空手切入籃下接球',
@@ -1167,7 +1167,7 @@ export const QUESTIONS = [
     exp: '傳球後迅速加速擺脫防守者往籃框空切接回傳，是最經典也最難防守的團隊戰術。'
   },
   {
-    id: 'b_h6', realm: 'balls', tier: 'high',
+    id: 'b_h6', realm: 'balls', tier: 'high', conceptTag: 'pe_badminton_doubles',
     q: '羽球雙打比賽想減少兩人搶球撞拍或漏球，哪一種場上分工站位最有效？',
     opts: [
       '兩人全程並肩貼著網子站',
@@ -1180,7 +1180,7 @@ export const QUESTIONS = [
     exp: '前封網後殺球利於連續進攻，左右平站則能各自守護半邊場地有效抵擋對手殺球。'
   },
   {
-    id: 'b_h7', realm: 'balls', tier: 'high',
+    id: 'b_h7', realm: 'balls', tier: 'high', conceptTag: 'pe_soccer_rules',
     q: '正式足球比賽中，除了罰球區內的守門員外，場上球員絕對禁止用哪個部位故意碰球？',
     opts: [
       '用額頭正前方把空中飛來的高球頂向對手球門',
@@ -1193,7 +1193,7 @@ export const QUESTIONS = [
     exp: '除守門員在本方禁區內外，球員故意以手臂或手掌觸球即構成手球犯規。'
   },
   {
-    id: 'b_h8', realm: 'balls', tier: 'high',
+    id: 'b_h8', realm: 'balls', tier: 'high', conceptTag: 'pe_referee_respect',
     q: '籃球或躲避球比賽對裁判吹判有疑問時，最符合運動素養的處理方式是？',
     opts: [
       '立刻把球重重砸在地上大喊裁判偏心故意不公平',
@@ -1208,7 +1208,7 @@ export const QUESTIONS = [
 
   // --- NUTRITION +12 ---
   {
-    id: 'n_l5', realm: 'nutrition', tier: 'low',
+    id: 'n_l5', realm: 'nutrition', tier: 'low', conceptTag: 'pe_handwashing',
     q: '飯前、如廁後與上完體育課洗手，遵守「濕搓沖捧擦」至少要搓洗多久才乾淨？',
     opts: [
       '用肥皂徹底搓洗雙手約 20 秒',
@@ -1221,7 +1221,7 @@ export const QUESTIONS = [
     exp: '以肥皂搭配「內外夾弓大立腕」搓洗至少 20 秒，才能有效清除病菌預防腸病毒與流感。'
   },
   {
-    id: 'n_l6', realm: 'nutrition', tier: 'low',
+    id: 'n_l6', realm: 'nutrition', tier: 'low', conceptTag: 'pe_breakfast_energy',
     q: '每天早上趕著去學校，關於「吃早餐」對上課與體育課的影響，哪句話最正確？',
     opts: [
       '不吃早餐跑得比較輕快',
@@ -1234,7 +1234,7 @@ export const QUESTIONS = [
     exp: '經過一夜禁食血糖偏低，吃份含優質蛋白質與碳水的早餐能避免上課打瞌睡與頭暈。'
   },
   {
-    id: 'n_l7', realm: 'nutrition', tier: 'low',
+    id: 'n_l7', realm: 'nutrition', tier: 'low', conceptTag: 'pe_my_plate_nuts',
     q: '台灣「我的餐盤」建議每天吃堅果種子，一天大概吃多少份量最剛剛好？',
     opts: [
       '每天把一整大桶鹹酥調味花生當成正餐全部吃完',
@@ -1247,7 +1247,7 @@ export const QUESTIONS = [
     exp: '原味無調味堅果含優質不飽和好油與維生素 E，每餐約一茶匙（一天約一湯匙）最健康。'
   },
   {
-    id: 'n_l8', realm: 'nutrition', tier: 'low',
+    id: 'n_l8', realm: 'nutrition', tier: 'low', conceptTag: 'pe_eye_outdoor',
     q: '預防近視除了 3010 用眼休息，每天最好安排多少「戶外自然光活動」時間？',
     opts: [
       '整天待在昏暗室內房間看電視完全不要曬到太陽',
@@ -1261,7 +1261,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'n_m5', realm: 'nutrition', tier: 'mid',
+    id: 'n_m5', realm: 'nutrition', tier: 'mid', conceptTag: 'pe_whole_grains',
     q: '依「我的餐盤」主食建議「飯跟蔬菜一樣多」，其中至少三分之一主食建議換成？',
     opts: [
       '糙米、燕麥或地瓜等未精製全穀雜糧',
@@ -1274,7 +1274,7 @@ export const QUESTIONS = [
     exp: '未精製全穀雜糧富含膳食纖維、維生素 B 群與礦物質，能讓飽足感與能量更持久。'
   },
   {
-    id: 'n_m6', realm: 'nutrition', tier: 'mid',
+    id: 'n_m6', realm: 'nutrition', tier: 'mid', conceptTag: 'pe_mindful_eating',
     q: '吃飯時養成「細嚼慢嚥」的好習慣，對成長期學童的腸胃與身體有什麼好處？',
     opts: [
       '讓牙齒越咬越容易酸軟',
@@ -1287,7 +1287,7 @@ export const QUESTIONS = [
     exp: '充分咀嚼可與唾液澱粉酶混合助消化，也能避免狼吞虎嚥吃進過多熱量或脹氣。'
   },
   {
-    id: 'n_m7', realm: 'nutrition', tier: 'mid',
+    id: 'n_m7', realm: 'nutrition', tier: 'mid', conceptTag: 'pe_sodium_control',
     q: '超商買零食看到「鈉（Sodium）」含量非常高，長期吃太鹹最容易造成哪種負擔？',
     opts: [
       '會讓全身肌肉在三天內自動變壯並長高五公分',
@@ -1300,7 +1300,7 @@ export const QUESTIONS = [
     exp: '過量鈉攝取會讓體內水分滯留、增加腎臟代謝與高血壓風險，應多選天然原型食材。'
   },
   {
-    id: 'n_m8', realm: 'nutrition', tier: 'mid',
+    id: 'n_m8', realm: 'nutrition', tier: 'mid', conceptTag: 'pe_dental_floss',
     q: '使用牙線清潔牙齒鄰接面時，哪一個時間點搭配含氟牙膏刷牙最能預防蛀牙？',
     opts: [
       '只有覺得牙齒已經痛到受不了時才拿牙線清一次',
@@ -1314,7 +1314,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'n_h5', realm: 'nutrition', tier: 'high',
+    id: 'n_h5', realm: 'nutrition', tier: 'high', conceptTag: 'pe_electrolytes',
     q: '運動流汗後什麼情況才需要喝「運動飲料」，而不是單純喝白開水？',
     opts: [
       '連續劇烈流汗運動超過 1 小時補電解質',
@@ -1327,7 +1327,7 @@ export const QUESTIONS = [
     exp: '運動飲料含糖與電解質，僅建議連續高強度大汗運動逾 1 小時補充，平日喝白開水最佳。'
   },
   {
-    id: 'n_h6', realm: 'nutrition', tier: 'high',
+    id: 'n_h6', realm: 'nutrition', tier: 'high', conceptTag: 'pe_ingredient_order',
     q: '查看食品包裝成分表時，排序排在「最前面第一項」的原料通常代表什麼意義？',
     opts: [
       '代表這種原料價格最貴',
@@ -1340,7 +1340,7 @@ export const QUESTIONS = [
     exp: '食品成分表須依含量由高至低排列，若「砂糖、果糖」排在前兩名就代表含糖量偏高。'
   },
   {
-    id: 'n_h7', realm: 'nutrition', tier: 'high',
+    id: 'n_h7', realm: 'nutrition', tier: 'high', conceptTag: 'pe_puberty_nutrition',
     q: '青春期女生開始初經來潮、男生開始長喉結變聲，此時飲食應特別注意補充？',
     opts: [
       '大量高咖啡因冰美式咖啡與含糖提神氣泡飲料',
@@ -1353,7 +1353,7 @@ export const QUESTIONS = [
     exp: '青春期快速發育與月經來潮會提高蛋白質、鈣與鐵質需求，均衡攝取天然原型食物最重要。'
   },
   {
-    id: 'n_h8', realm: 'nutrition', tier: 'high',
+    id: 'n_h8', realm: 'nutrition', tier: 'high', conceptTag: 'pe_caffeine_risk',
     q: '關於市售含咖啡因的「能量飲料（提神飲）」，國小高年級學童應該抱持哪種態度？',
     opts: [
       '賽前一口氣喝兩罐能讓百米成績立刻快兩秒鐘',
@@ -1368,7 +1368,7 @@ export const QUESTIONS = [
 
   // --- SAFETY +12 ---
   {
-    id: 's_l5', realm: 'safety', tier: 'low',
+    id: 's_l5', realm: 'safety', tier: 'low', conceptTag: 'pe_hallway_safety',
     q: '在走廊或樓梯間從教室走向操場上體育課時，遵守哪一項行為最安全？',
     opts: [
       '靠右慢慢走，不在走廊追逐奔跑',
@@ -1381,7 +1381,7 @@ export const QUESTIONS = [
     exp: '走廊轉角視線死角多，慢走靠右、不奔跑推擠能避免撞傷頭部與骨折意外。'
   },
   {
-    id: 's_l6', realm: 'safety', tier: 'low',
+    id: 's_l6', realm: 'safety', tier: 'low', conceptTag: 'pe_bike_helmet',
     q: '騎腳踏車去公園或河濱自行車道運動時，出發前最重要的一件安全配備是？',
     opts: [
       '帶上超大台藍牙音響',
@@ -1394,7 +1394,7 @@ export const QUESTIONS = [
     exp: '正確配戴並扣緊單車安全帽，能在跌倒撞擊時吸收衝擊力，大幅降低頭部重傷風險。'
   },
   {
-    id: 's_l7', realm: 'safety', tier: 'low',
+    id: 's_l7', realm: 'safety', tier: 'low', conceptTag: 'pe_pool_safety',
     q: '在室內游泳池剛換好泳衣走到池畔準備下水前，應該先完成哪一項保護步驟？',
     opts: [
       '從最深水池邊助跑起跳直接一頭栽進水裡面去',
@@ -1407,7 +1407,7 @@ export const QUESTIONS = [
     exp: '下水前淋浴適應水溫並確實暖身，能預防抽筋與失溫；池畔慢走不奔跑才不會滑倒。'
   },
   {
-    id: 's_l8', realm: 'safety', tier: 'low',
+    id: 's_l8', realm: 'safety', tier: 'low', conceptTag: 'pe_concussion_alert',
     q: '如果不小心被同學揮拍或籃球砸到頭覺得暈暈的，哪怕外觀沒有流血也應該？',
     opts: [
       '既然沒有流血就代表完全沒事繼續上場打完全場',
@@ -1421,7 +1421,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 's_m5', realm: 'safety', tier: 'mid',
+    id: 's_m5', realm: 'safety', tier: 'mid', conceptTag: 'pe_aqi_safety',
     q: '台灣空氣品質指標（AQI）亮起「紅色警示（對所有族群不健康）」時，體育課應？',
     opts: [
       '調整為室內體育活動並減少劇烈喘氣',
@@ -1434,7 +1434,7 @@ export const QUESTIONS = [
     exp: '空品達橘紅警示時應移至室內場館並降低心肺劇烈強度，保護學童呼吸道健康。'
   },
   {
-    id: 's_m6', realm: 'safety', tier: 'mid',
+    id: 's_m6', realm: 'safety', tier: 'mid', conceptTag: 'pe_allergy_emergency',
     q: '在操場被蜜蜂叮到或被紅火蟻咬傷後，如果出現「呼吸急促、全身起疹子」，這是？',
     opts: [
       '完全正常的消腫反應',
@@ -1447,7 +1447,7 @@ export const QUESTIONS = [
     exp: '蜂螫或火蟻咬傷若引發呼吸困難、頭暈或全身蕁麻疹，屬危及生命的過敏反應須立刻送醫。'
   },
   {
-    id: 's_m7', realm: 'safety', tier: 'mid',
+    id: 's_m7', realm: 'safety', tier: 'mid', conceptTag: 'pe_earthquake_drill',
     q: '地震警報響起時剛好在教室裡面，保命三步驟「趴下、掩護、穩住」最關鍵動作是？',
     opts: [
       '立刻抓起書包奪門而出衝進電梯想趕快逃到一樓',
@@ -1460,7 +1460,7 @@ export const QUESTIONS = [
     exp: '地震搖晃當下應立即趴下躲於堅固桌下、保護頭頸並抓穩桌腳，待搖晃停止再有序疏散。'
   },
   {
-    id: 's_m8', realm: 'safety', tier: 'mid',
+    id: 's_m8', realm: 'safety', tier: 'mid', conceptTag: 'pe_heat_stroke',
     q: '夏天在學校健康中心或戶外遇到同學疑似中暑（體溫燙、意識模糊），第一步該？',
     opts: [
       '立刻拿厚重毛毯蓋在他身上逼他多流一點汗排熱',
@@ -1474,7 +1474,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 's_h5', realm: 'safety', tier: 'high',
+    id: 's_h5', realm: 'safety', tier: 'high', conceptTag: 'pe_finger_sprain',
     q: '發生手指戳傷（「吃蘿蔔乾」）導致指關節腫脹無法彎曲時，最安全的處理是？',
     opts: [
       '立即停止打球、保護固定並請醫護檢查',
@@ -1487,7 +1487,7 @@ export const QUESTIONS = [
     exp: '吃蘿蔔乾有時伴隨撕裂性骨折，切忌暴力硬拉「喬回來」，應保護固定並由醫師評估。'
   },
   {
-    id: 's_h6', realm: 'safety', tier: 'high',
+    id: 's_h6', realm: 'safety', tier: 'high', conceptTag: 'pe_choking_heimlich',
     q: '看到有人疑似「異物哽塞」雙手掐住脖子、發不出聲音也咳不出來，現場應施作？',
     opts: [
       '趕快拿一大碗白飯讓他吞下去',
@@ -1500,7 +1500,7 @@ export const QUESTIONS = [
     exp: '完全哽塞無法發聲咳嗽時，須立刻請人打 119 並以哈姆立克法反覆向內上方壓擠排出異物。'
   },
   {
-    id: 's_h7', realm: 'safety', tier: 'high',
+    id: 's_h7', realm: 'safety', tier: 'high', conceptTag: 'pe_viral_stunt_risk',
     q: '網路上流行「極限憋氣挑戰」或「危險高處跑酷拍短影音」，成熟的高年級生應？',
     opts: [
       '為了讓頻道點讚數衝破一萬趕快找同學一起挑戰拍片',
@@ -1513,7 +1513,7 @@ export const QUESTIONS = [
     exp: '網路危險挑戰曾釀成多起缺氧昏厥與重傷憾事，具備媒體識讀與風險判斷力才能保護自己。'
   },
   {
-    id: 's_h8', realm: 'safety', tier: 'high',
+    id: 's_h8', realm: 'safety', tier: 'high', conceptTag: 'pe_rip_current',
     q: '在海邊戲水遇到「離岸流」把人快速往外海拉出去時，最正確的自救脫困策略是？',
     opts: [
       '拼命逆著水流方向用全力往沙灘直線狂游回去',
@@ -1528,7 +1528,7 @@ export const QUESTIONS = [
 
   // --- MIND +12 ---
   {
-    id: 'm_l5', realm: 'mind', tier: 'low',
+    id: 'm_l5', realm: 'mind', tier: 'low', conceptTag: 'pe_turn_taking',
     q: '輪流排隊玩躲避球或闖關遊戲時，前面有同學動作比較慢，哪一種反應最棒？',
     opts: [
       '耐心等候並拍手幫他加油打氣',
@@ -1541,7 +1541,7 @@ export const QUESTIONS = [
     exp: '耐心排隊與給予正向加油，能讓每位同學都在安全被支持的環境裡享受運動樂趣。'
   },
   {
-    id: 'm_l6', realm: 'mind', tier: 'low',
+    id: 'm_l6', realm: 'mind', tier: 'low', conceptTag: 'pe_empathy_support',
     q: '發現好朋友因為跑步跑最後一名心情很低落，說哪一句話最能溫暖安慰他？',
     opts: [
       '你真的跑太慢了下次不要來',
@@ -1554,7 +1554,7 @@ export const QUESTIONS = [
     exp: '肯定堅持完賽的勇氣並主動陪伴練習，是最具同理心與力量的友誼表達。'
   },
   {
-    id: 'm_l7', realm: 'mind', tier: 'low',
+    id: 'm_l7', realm: 'mind', tier: 'low', conceptTag: 'pe_apology_care',
     q: '玩遊戲不小心撞到別人的肩膀讓對方跌倒了，第一時間應該怎麼做最有禮貌？',
     opts: [
       '趁大家還沒發現是自己撞到的時候趕快轉頭溜回隊伍',
@@ -1567,7 +1567,7 @@ export const QUESTIONS = [
     exp: '勇於承認不小心並立即關心對方傷勢，能化解衝突並贏得同學的信任與尊重。'
   },
   {
-    id: 'm_l8', realm: 'mind', tier: 'low',
+    id: 'm_l8', realm: 'mind', tier: 'low', conceptTag: 'pe_body_boundary',
     q: '每個人的身體都有珍貴的「身體界線」，如果有人觸碰讓你覺得不舒服的地方，應？',
     opts: [
       '因為對方是認識的人所以只好默默忍耐不敢說出想法',
@@ -1581,7 +1581,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'm_m5', realm: 'mind', tier: 'mid',
+    id: 'm_m5', realm: 'mind', tier: 'mid', conceptTag: 'pe_gender_equality',
     q: '班上女生想一起踢足球、男生想學跳繩或韻律舞，關於「運動與性別」正確觀念是？',
     opts: [
       '任何性別都能自由挑選喜愛的運動項目',
@@ -1594,7 +1594,7 @@ export const QUESTIONS = [
     exp: '打破性別刻板印象，支持每位同學探索自己熱愛的運動，才是健康平等的校園文化。'
   },
   {
-    id: 'm_m6', realm: 'mind', tier: 'mid',
+    id: 'm_m6', realm: 'mind', tier: 'mid', conceptTag: 'pe_team_role',
     q: '在團隊比賽裡自己很想當主角，但老師安排你負責防守或撿球輔助，最成熟的心態是？',
     opts: [
       '故意擺臭臉亂打洩憤',
@@ -1607,7 +1607,7 @@ export const QUESTIONS = [
     exp: '理解並投入團隊分工，把防守、補位與傳導做到最好，往往才是決定勝負的靈魂人物。'
   },
   {
-    id: 'm_m7', realm: 'mind', tier: 'mid',
+    id: 'm_m7', realm: 'mind', tier: 'mid', conceptTag: 'pe_goal_setting',
     q: '想幫自己訂一個「一個月內 800 公尺進步 15 秒」的目標，哪種執行計畫最容易成功？',
     opts: [
       '前二十九天完全躺平不練，最後一天再一口氣跑五千公尺',
@@ -1620,7 +1620,7 @@ export const QUESTIONS = [
     exp: '將長期目標拆解為具體、可持續執行的每週小練習，搭配紀錄追蹤最能看見真實進步。'
   },
   {
-    id: 'm_m8', realm: 'mind', tier: 'mid',
+    id: 'm_m8', realm: 'mind', tier: 'mid', conceptTag: 'pe_emotion_yellow_light',
     q: '聽到同學在背後傳不實謠言讓自己很生氣難過，運用「情緒紅綠燈」的「黃燈」是指？',
     opts: [
       '立刻衝過去大罵對方並在班級群組發貼文互相攻擊吵架',
@@ -1634,7 +1634,7 @@ export const QUESTIONS = [
   },
 
   {
-    id: 'm_h5', realm: 'mind', tier: 'high',
+    id: 'm_h5', realm: 'mind', tier: 'high', conceptTag: 'pe_media_literacy',
     q: '滑社群媒體看到網紅修圖後的「完美身材與神級球技」覺得自己很糟，健康的心態是？',
     opts: [
       '理解網路畫面多經篩選修圖，專注自身進步',
@@ -1647,7 +1647,7 @@ export const QUESTIONS = [
     exp: '社群內容常過度美化濾鏡，學會媒體識讀並與「昨天的自己」比較，能建立穩固自信。'
   },
   {
-    id: 'm_h6', realm: 'mind', tier: 'high',
+    id: 'm_h6', realm: 'mind', tier: 'high', conceptTag: 'pe_time_management',
     q: '高年級課業壓力變大又想維持好體力，怎麼運用「時間管理」把讀書與運動兼顧好？',
     opts: [
       '把運動時間全部砍掉整天坐著寫評量',
@@ -1660,7 +1660,7 @@ export const QUESTIONS = [
     exp: '規律安排短時高效運動能釋放壓力並提升後續專注力，讓讀書與健康形成正向循環。'
   },
   {
-    id: 'm_h7', realm: 'mind', tier: 'high',
+    id: 'm_h7', realm: 'mind', tier: 'high', conceptTag: 'pe_cyberbullying',
     q: '班上同學在網路聊天群組轉傳嘲笑某位同學的醜照，身為有素養的數位公民應該？',
     opts: [
       '覺得照片很好笑順手加上三個笑哭表情貼圖再轉傳別群',
@@ -1673,7 +1673,7 @@ export const QUESTIONS = [
     exp: '拒絕轉傳嘲笑、保留證據並主動通報師長或家長，能及時阻斷網路霸凌擴散。'
   },
   {
-    id: 'm_h8', realm: 'mind', tier: 'high',
+    id: 'm_h8', realm: 'mind', tier: 'high', conceptTag: 'pe_self_reflection',
     q: '遇到重要班際賽或體適能測驗失常沒達到原本目標，哪一種「復盤方式」最能讓你變強？',
     opts: [
       '把獎狀和運動鞋全部塞進櫃子發誓再也不要參加任何比賽',
@@ -1816,14 +1816,67 @@ export function shuffleQuestionOptions(item) {
   };
 }
 
+// Runtime Cloud Question Overlay (populated by sync.js from localStorage cache / D1 API)
+const cloudOverlayById = new Map();
+const deactivatedIds = new Set();
+
+export function applyCloudQuestionsOverlay(questions = [], removedIds = []) {
+  for (const q of questions) {
+    if (!q || !q.id) continue;
+    if (q.active === 0 || q.active === false) {
+      deactivatedIds.add(q.id);
+      cloudOverlayById.delete(q.id);
+    } else if (Array.isArray(q.opts) && q.opts.length >= 2) {
+      deactivatedIds.delete(q.id);
+      cloudOverlayById.set(q.id, {
+        id: q.id,
+        realm: q.realm,
+        tier: q.tier,
+        conceptTag: q.conceptTag || q.concept_tag || `pe_${q.realm}`,
+        q: q.q,
+        opts: q.opts,
+        ans: Number(q.ans) || 0,
+        hint: q.hint || '',
+        exp: q.exp || ''
+      });
+    }
+  }
+  for (const rid of removedIds || []) {
+    if (rid) {
+      deactivatedIds.add(rid);
+      cloudOverlayById.delete(rid);
+    }
+  }
+}
+
+export function clearCloudQuestionsOverlay() {
+  cloudOverlayById.clear();
+  deactivatedIds.clear();
+}
+
+export function getActiveQuestionPool() {
+  const byId = new Map();
+  for (const q of QUESTIONS) {
+    if (!deactivatedIds.has(q.id)) byId.set(q.id, q);
+  }
+  for (const [id, q] of cloudOverlayById.entries()) {
+    if (!deactivatedIds.has(id)) byId.set(id, q);
+  }
+  return [...byId.values()];
+}
+
 export function getQuestionsFor(realmId, gradeNum) {
   const g = GRADES.find((x) => x.id === gradeNum) || GRADES[2];
-  const primary = QUESTIONS.filter((q) => q.realm === realmId && q.tier === g.tier);
-  const fallback = QUESTIONS.filter((q) => q.realm === realmId && q.tier !== g.tier);
+  const pool = getActiveQuestionPool();
+  const primary = pool.filter((q) => q.realm === realmId && q.tier === g.tier);
+  const fallback = pool.filter((q) => q.realm === realmId && q.tier !== g.tier);
   return [...primary, ...fallback].map(shuffleQuestionOptions);
 }
 
 export function getQuestionsByIds(ids) {
   const set = new Set(ids || []);
-  return QUESTIONS.filter((q) => set.has(q.id)).map(shuffleQuestionOptions);
+  const byId = new Map();
+  for (const q of QUESTIONS) if (set.has(q.id)) byId.set(q.id, q);
+  for (const [id, q] of cloudOverlayById.entries()) if (set.has(id)) byId.set(id, q);
+  return [...byId.values()].map(shuffleQuestionOptions);
 }

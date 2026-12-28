@@ -48,11 +48,47 @@
       </div>
 
       <div class="form-step">
-        <label class="step-label" for="ob-name">4. 勇者暱稱（免個資，跨科自動共用）</label>
-        <input id="ob-name" type="text" maxlength="12" placeholder="例如：操場閃電俠" value="星辰小勇者" />
+        <label class="step-label" for="ob-name">4. 勇者遊戲暱稱（請取暱稱、不要填真實姓名，零個資保護！）</label>
+        <input id="ob-name" type="text" maxlength="12" placeholder="例如：操場閃電俠（勿填真名）" value="星辰小勇者" />
+      </div>
+
+      <!-- Optional School Class Code & Seat No (shown only when API_BASE is configured!) -->
+      <div id="ob-cloud-class-step" class="form-step" hidden>
+        <label class="step-label">5. 班級代碼與座號（選填，學校使用可同步給老師看統計）</label>
+        <div class="cloud-row">
+          <input id="ob-class-code" type="text" maxlength="12" placeholder="班級代碼（例：DY-305）" />
+          <input id="ob-seat-no" type="number" min="1" max="60" placeholder="座號" />
+        </div>
       </div>
 
       <button id="btn-enter-academy" class="cta-btn" type="button">✨ 踏入華麗 3D 星穹魔法學院！</button>
+
+      <!-- Existing Passport Login Toggle (shown only when API_BASE is configured!) -->
+      <div id="ob-passport-login-wrap" hidden>
+        <button id="btn-toggle-passport-login" class="mini-btn" type="button" style="width:100%">🔑 已有 6 碼勇者護照碼？點這裡換裝置登入</button>
+        <div id="passport-login-box" class="passport-login-box" hidden>
+          <div class="cloud-row">
+            <input id="login-class-code" type="text" maxlength="12" placeholder="班級代碼（在家玩可留空）" />
+            <input id="login-seat-no" type="number" min="1" max="60" placeholder="座號" />
+          </div>
+          <input id="login-nickname" type="text" maxlength="12" placeholder="或填遊戲暱稱（在家玩未填班級時使用）" />
+          <input id="login-passport" type="password" inputmode="numeric" maxlength="6" placeholder="輸入 6 位數字勇者護照碼" />
+          <button id="btn-passport-login" class="cta-btn tiny-cta" type="button">🚀 登入並同步我的神獸與銀行</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Giant Passport Code Reveal Overlay (shown once right after cloud registration!) -->
+  <div id="passport-reveal-overlay" class="overlay-screen" hidden>
+    <div class="glass-card passport-reveal-card">
+      <span class="pill-badge">🔑 跨裝置勇者護照已建立</span>
+      <h2 style="margin:0;color:#fef08a">請把這組護照碼抄在聯絡簿上！</h2>
+      <div id="passport-code-display" class="passport-code-big">000000</div>
+      <p style="margin:0;font-size:0.8rem;color:#e2e8f0;line-height:1.5">
+        護照碼只會顯示這一次！以後換手機或平板玩體育、數學學院時，輸入這 6 碼就能把神獸、星幣和銀行全部帶走！
+      </p>
+      <button id="btn-passport-copied" class="cta-btn" type="button">✅ 我抄好了，踏入星穹魔法學院！</button>
     </div>
   </div>
 
@@ -334,6 +370,7 @@
             <span class="mini-tag cap-open">✓ 120 題庫・錯題本</span>
           </div>
           <p id="passport-desc">帳號層 <code>magic_academy_account_v1</code>（男女主角造型、12 神獸、活力銀行）與科目層 <code>pe</code> 已獨立儲存，未來數學／國語／英語學院自動共用！</p>
+          <div id="sync-status-line" class="sync-status-line">同步狀態：純本機模式（未設定 API_BASE）</div>
         </div>
 
         <h3 class="sub-heading">📊 健體五大領域成長雷達</h3>

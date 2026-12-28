@@ -813,7 +813,7 @@ html, body {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  bottom: 94px;
   transform: translateX(-50%);
   z-index: 90;
   background: rgba(15, 11, 36, 0.96);
@@ -826,6 +826,58 @@ html, body {
   max-width: calc(100vw - 24px);
   text-align: center;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.cloud-row {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 6px;
+}
+.cloud-row input,
+.passport-login-box input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 8, 26, 0.8);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.8rem;
+}
+.passport-login-box {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.passport-reveal-card {
+  max-width: 420px;
+  padding: 22px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.passport-code-big {
+  font-size: 2.35rem;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  color: #fde047;
+  background: rgba(251, 191, 36, 0.14);
+  border: 2px dashed var(--gold);
+  border-radius: 16px;
+  padding: 12px;
+  font-family: ui-monospace, monospace;
+}
+.sync-status-line {
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: #bae6fd;
+  opacity: 0.92;
 }
 
 /* Mobile 390px polish — ZERO overlap, ZERO horizontal overflow! */
@@ -837,6 +889,7 @@ html, body {
   .village-dock { grid-template-columns: repeat(3, minmax(0, 1fr)); bottom: 8px; padding: 6px; gap: 5px; }
   .dock-btn { padding: 6px 3px; }
   .dock-btn span { font-size: 1.15rem; }
+  .toast { bottom: 142px; }
   .realm-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .battle-options { grid-template-columns: minmax(0, 1fr); }
   .pet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

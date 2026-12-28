@@ -41,9 +41,22 @@ import {
   importFullBackup
 } from './storage.js';
 import { AcademyScene3D, PetTurntable3D } from './scene3d.js';
+import {
+  isCloudConfigured,
+  isCloudEnabled,
+  loadCloudSession,
+  registerCloudAccount,
+  loginCloudAccount,
+  syncPush,
+  flushOfflineQueue,
+  hydrateQuestionCache,
+  syncQuestionsForGrade,
+  getSyncStatusSummary
+} from './sync.js';
 
 let { account, subject } = loadAcademyState(SUBJECT_ID);
 audio.setMuted(account.settings.muted);
+hydrateQuestionCache(SUBJECT_ID, account.profile.grade);
 
 // DOM
 const worldCanvas = document.getElementById('world-canvas');
@@ -54,6 +67,20 @@ const obGendersEl = document.getElementById('ob-genders');
 const obGradesEl = document.getElementById('ob-grades');
 const obClassesEl = document.getElementById('ob-classes');
 const obNameInput = document.getElementById('ob-name');
+const obCloudClassStep = document.getElementById('ob-cloud-class-step');
+const obClassCodeInput = document.getElementById('ob-class-code');
+const obSeatNoInput = document.getElementById('ob-seat-no');
+const obPassportLoginWrap = document.getElementById('ob-passport-login-wrap');
+const btnTogglePassportLogin = document.getElementById('btn-toggle-passport-login');
+const passportLoginBox = document.getElementById('passport-login-box');
+const loginClassCodeInput = document.getElementById('login-class-code');
+const loginSeatNoInput = document.getElementById('login-seat-no');
+const loginNicknameInput = document.getElementById('login-nickname');
+const loginPassportInput = document.getElementById('login-passport');
+const btnPassportLogin = document.getElementById('btn-passport-login');
+const passportRevealOverlay = document.getElementById('passport-reveal-overlay');
+const passportCodeDisplay = document.getElementById('passport-code-display');
+const btnPassportCopied = document.getElementById('btn-passport-copied');
 const btnEnterAcademy = document.getElementById('btn-enter-academy');
 
 const mainHud = document.getElementById('main-hud');
@@ -168,6 +195,7 @@ const btnSafetyNext = document.getElementById('btn-safety-next');
 const hallHeroTitle = document.getElementById('hall-hero-title');
 const hallStatsLine = document.getElementById('hall-stats-line');
 const passportDescEl = document.getElementById('passport-desc');
+const syncStatusLineEl = document.getElementById('sync-status-line');
 const btnReopenSetup = document.getElementById('btn-reopen-setup');
 const masteryBarsEl = document.getElementById('mastery-bars');
 const reflectionReportEl = document.getElementById('reflection-report');
@@ -274,10 +302,69 @@ function renderOnboarding() {
   }
 
   obNameInput.value = account.profile.name;
+  const cloudReady = isCloudConfigured();
+  const hasSession = Boolean(loadCloudSession()?.token);
+  obCloudClassStep.hidden = !cloudReady || hasSession;
+  obPassportLoginWrap.hidden = !cloudReady;
   syncHeroPreview();
 }
 
-btnEnterAcademy.addEventListener('click', () => {
+function triggerCloudPush(logs = []) {
+  // Fire-and-forget Local-First sync: NEVER blocks gameplay or shows scary error modals!
+  syncPush(account, subject, logs).then((res) => {
+    if (res && res.merged && res.account && res.subject) {
+      account = res.account;
+      subject = res.subject;
+      scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
+      updateTopHUD();
+    }
+  }).catch(() => {});
+}
+
+btnTogglePassportLogin?.addEventListener('click', () => {
+  passportLoginBox.hidden = !passportLoginBox.hidden;
+});
+
+btnPassportLogin?.addEventListener('click', async () => {
+  const res = await loginCloudAccount(
+    {
+      classCode: loginClassCodeInput.value,
+      seatNo: loginSeatNoInput.value,
+      nickname: loginNicknameInput.value,
+      passport: loginPassportInput.value
+    },
+    account,
+    subject
+  );
+  if (!res.ok) {
+    audio.wrong();
+    // §4.2: Never leak whether account exists or remaining attempts!
+    showToast('🔒 護照碼不對，再檢查一次喔！');
+    return;
+  }
+  account = res.account;
+  subject = res.subject;
+  account.profile.onboarded = true;
+  writeAcademyState(account, subject);
+  onboardingOverlay.hidden = true;
+  passportLoginBox.hidden = true;
+  loginPassportInput.value = '';
+  audio.hatch();
+  scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
+  enterVillageMode();
+  syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
+  showToast(`☁️ 登入成功！已同步 ${account.profile.name} 的神獸、星幣與學習紀錄！`);
+});
+
+btnPassportCopied?.addEventListener('click', () => {
+  passportRevealOverlay.hidden = true;
+  audio.chime();
+  enterVillageMode();
+  const gd = GENDERS.find((x) => x.id === account.profile.gender) || GENDERS[0];
+  showToast(`✨ 歡迎 ${gd.emoji} ${account.profile.name}（${GRADES.find((g) => g.id === account.profile.grade).label}）踏入星穹魔法學院！`);
+});
+
+btnEnterAcademy.addEventListener('click', async () => {
   account.profile.grade = draftGrade;
   account.profile.gender = draftGender;
   account.profile.heroClass = draftClass;
@@ -287,6 +374,23 @@ btnEnterAcademy.addEventListener('click', () => {
   onboardingOverlay.hidden = true;
   audio.chime();
   scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
+  syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
+
+  // If Cloud API is configured & user doesn't have a passport session yet -> register & reveal 6-digit passport once!
+  if (isCloudEnabled() && !loadCloudSession()?.token) {
+    const reg = await registerCloudAccount({
+      nickname: account.profile.name,
+      classCode: obClassCodeInput?.value || '',
+      seatNo: obSeatNoInput?.value || null
+    });
+    if (reg.ok && reg.passport) {
+      triggerCloudPush([]);
+      passportCodeDisplay.textContent = reg.passport;
+      passportRevealOverlay.hidden = false;
+      return;
+    }
+  }
+
   enterVillageMode();
   const gd = GENDERS.find((x) => x.id === account.profile.gender) || GENDERS[0];
   showToast(`✨ 歡迎 ${gd.emoji} ${account.profile.name}（${GRADES.find((g) => g.id === account.profile.grade).label}）踏入星穹魔法學院！`);
@@ -399,14 +503,13 @@ btnStartWrongReview.addEventListener('click', () => {
   startRealmBattle(REALMS[activeRealmIdx], true);
 });
 
-// --- 3D Battle Arena (120-Q Shuffled Pool + Mistake Review Camp!) ---
+// --- 3D Battle Arena (120-Q Shuffled Pool + Mistake Review Camp + Batch Answer Logs!) ---
 function startRealmBattle(realm, isReviewMode = false) {
   let picked;
   if (isReviewMode) {
     const wrongPool = getQuestionsByIds(subject.wrongBook);
     picked = fisherYates(wrongPool).slice(0, 3);
   } else {
-    // 8 grade-appropriate primary questions per realm -> shuffle all 8 so kids get fresh variety across battles!
     const pool = getQuestionsFor(realm.id, account.profile.grade);
     const primaryCount = Math.min(8, pool.length);
     picked = fisherYates(pool.slice(0, primaryCount)).slice(0, 3);
@@ -421,7 +524,8 @@ function startRealmBattle(realm, isReviewMode = false) {
     hearts: 3,
     markedGuess: false,
     answered: false,
-    correctCount: 0
+    correctCount: 0,
+    logs: []
   };
   bookHud.hidden = true;
   battleHud.hidden = false;
@@ -475,6 +579,16 @@ function submitBattleAnswer(choiceIdx, clickedBtn) {
   const isCorrect = choiceIdx === q.ans;
   subject.totalAnswered += 1;
 
+  const logEntry = {
+    questionId: q.id,
+    subjectId: SUBJECT_ID,
+    conceptTag: q.conceptTag || `pe_${q.realm}`,
+    correct: isCorrect,
+    reflection: null,
+    answeredAt: Date.now()
+  };
+  battle.logs.push(logEntry);
+
   battleOptionsEl.querySelectorAll('.opt-btn').forEach((b, i) => {
     b.disabled = true;
     if (i === q.ans) b.classList.add('correct');
@@ -520,6 +634,7 @@ function submitBattleAnswer(choiceIdx, clickedBtn) {
       rb.textContent = r.label;
       rb.addEventListener('click', () => {
         subject.reflections[r.id] = (subject.reflections[r.id] || 0) + 1;
+        logEntry.reflection = r.id;
         writeAcademyState(account, subject);
         reflectReasonsEl.querySelectorAll('button').forEach((x) => x.classList.remove('active'));
         rb.classList.add('active');
@@ -551,6 +666,8 @@ function advanceBattle() {
     } else {
       showToast('💪 錯題已收進「🔥 錯題特訓營」，隨時回來復仇拿高分！');
     }
+    // Sync Trigger #2: Battle settlement batch push (save + battle answer logs)!
+    triggerCloudPush(battle.logs);
     scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
     openMagicBook();
     return;
@@ -854,6 +971,8 @@ btnGuardianApprove.addEventListener('click', () => {
   audio.hatch();
   updateTopHUD();
   renderQuestSheet();
+  // Sync Trigger #4: Guardian PIN approval complete!
+  triggerCloudPush([]);
   showToast(`✅ 師長批次簽核完成！頒發 ${res.approvedCount} 項體能榮譽：+${res.totalHonor}🏅！`);
 });
 
@@ -919,6 +1038,8 @@ function renderBankSheet() {
             audio.hatch();
             updateTopHUD();
             renderBankSheet();
+            // Sync Trigger #3: Fixed deposit matured claim
+            triggerCloudPush([]);
             showToast(`💰 定存到期！領回本金 ${r.principal}⭐ ＋ 利息 ${r.interest}⭐！`);
           }
         });
@@ -934,6 +1055,8 @@ function renderBankSheet() {
             audio.coin();
             updateTopHUD();
             renderBankSheet();
+            // Sync Trigger #3: Fixed deposit early cancel
+            triggerCloudPush([]);
             showToast(`🔓 已提前解約定存，退還本金 ${r.principal}⭐（未滿期不計息）`);
           }
         });
@@ -975,6 +1098,7 @@ function renderBankSheet() {
       audio.hatch();
       updateTopHUD();
       renderBankSheet();
+      triggerCloudPush([]);
       showToast(`🎁 已兌換「${c.name}」！快拿給老師或爸媽看喔！`);
     });
     couponListEl.appendChild(row);
@@ -1006,6 +1130,8 @@ btnDep20.addEventListener('click', () => {
   audio.coin();
   updateTopHUD();
   renderBankSheet();
+  // Sync Trigger #3: Bank deposit
+  triggerCloudPush([]);
 });
 
 btnWd20.addEventListener('click', () => {
@@ -1017,6 +1143,8 @@ btnWd20.addEventListener('click', () => {
   audio.coin();
   updateTopHUD();
   renderBankSheet();
+  // Sync Trigger #3: Bank withdraw
+  triggerCloudPush([]);
 });
 
 btnFixed30.addEventListener('click', () => {
@@ -1025,6 +1153,8 @@ btnFixed30.addEventListener('click', () => {
   audio.coin();
   updateTopHUD();
   renderBankSheet();
+  // Sync Trigger #3: Fixed deposit open
+  triggerCloudPush([]);
   showToast('🔒 成功開立 3 天定存 30⭐！到期可領 32⭐，急用也能隨時解約領回本金！');
 });
 
@@ -1034,6 +1164,8 @@ btnFixed50.addEventListener('click', () => {
   audio.coin();
   updateTopHUD();
   renderBankSheet();
+  // Sync Trigger #3: Fixed deposit open
+  triggerCloudPush([]);
   showToast('🔒 成功開立 7 天定存 50⭐！到期可領 58⭐，急用也能隨時解約領回本金！');
 });
 
@@ -1105,6 +1237,8 @@ function renderHallSheet() {
   hallHeroTitle.textContent = `${gd.emoji} ${account.profile.name}（${gr.label}・${cls.name}）Lv.${account.progression.level}`;
   hallStatsLine.textContent = `健體答對 ${subject.totalCorrect}/${subject.totalAnswered} 題（${acc}%）• 錯題本 ${subject.wrongBook.length} 題 • 神獸 ${account.pets.owned.length}/${PETS.length} 隻`;
   passportDescEl.innerHTML = `共用帳號層 <code>${ACCOUNT_KEY}</code>（男女主角造型、12 神獸、活力銀行）與科目層 <code>${subjectStorageKey(SUBJECT_ID)}</code> 已獨立儲存（已連線：${account.academiesVisited.join('、')}），未來數學／國語／英語學院無縫共用！`;
+  const syncInfo = getSyncStatusSummary();
+  if (syncStatusLineEl) syncStatusLineEl.textContent = `同步狀態：${syncInfo.label}`;
 
   masteryBarsEl.innerHTML = '';
   for (const r of REALMS) {
@@ -1217,6 +1351,12 @@ if (!account.profile.onboarded) {
   onboardingOverlay.hidden = false;
 } else {
   enterVillageMode();
+}
+
+// Sync Trigger #1 (Boot silent sync when API_BASE is configured — zero impact in pure-local mode!)
+if (isCloudEnabled()) {
+  flushOfflineQueue().catch(() => {});
+  syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
 }
 
 let lastTs = performance.now();

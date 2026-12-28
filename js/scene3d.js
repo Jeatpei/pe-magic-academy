@@ -801,8 +801,8 @@ export class AcademyScene3D {
     this.webglReady = false;
     this.time = 0;
 
-    this.orbitAngle = 0;
-    this.targetOrbitAngle = 0;
+    this.orbitAngle = 0.56;
+    this.targetOrbitAngle = 0.56;
     this.isDragging = false;
     this.dragMoved = false;
     this.lastPointerX = 0;
@@ -1136,9 +1136,10 @@ export class AcademyScene3D {
       this.buildingAnchors[b.id] = { x: b.x * 0.62, z: b.z * 0.62, group: bg };
     }
 
-    // Hero + Companion Pet/Egg in Village
+    // Hero + Companion Pet/Egg in Village (facing initial camera at C-position!)
     this.villageHero = buildHeroMesh('knight', 'boy');
-    this.villageHero.position.set(0, 0.1, 0.7);
+    this.villageHero.position.set(0.15, 0.1, 0.45);
+    this.villageHero.rotation.y = 0.56;
     this.villageGroup.add(this.villageHero);
 
     this.villageCompanion = buildEggMesh(2);

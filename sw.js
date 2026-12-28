@@ -1,13 +1,15 @@
-const CACHE_NAME = 'pe-magic-academy-v4';
+const CACHE_NAME = 'pe-magic-academy-v5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './vendor/three.module.min.js',
   './css/style.css',
+  './js/config.js',
   './js/curriculum.js',
   './js/audio.js',
   './js/storage.js',
+  './js/sync.js',
   './js/scene3d.js',
   './js/app.js',
   './assets/icon.jpg'
