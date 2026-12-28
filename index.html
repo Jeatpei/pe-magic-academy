@@ -14,21 +14,27 @@
   <!-- Full-Screen Three.js 3D World Canvas -->
   <canvas id="world-canvas" aria-label="3D 健康與體育魔法學院世界"></canvas>
 
-  <!-- Onboarding Overlay (shown on first launch or when clicking 設定) -->
+  <!-- Onboarding / Character Creator Overlay (with Live 360° 3D Boy/Girl Hero Preview!) -->
   <div id="onboarding-overlay" class="overlay-screen" hidden>
     <div class="glass-card onboard-card">
       <div class="onboard-hero">
         <img src="./assets/icon.jpg" alt="健體魔法學院" class="onboard-icon" />
         <div>
-          <span class="pill-badge">台灣 108 課綱 • 國小 1–6 年級</span>
-          <h1>健康與體育成長魔法學院</h1>
-          <p>3D 互動魔法校園 × 體適能球類營養急救 × 台灣神獸孵蛋 × 活力銀行</p>
+          <span class="pill-badge">台灣 108 課綱 • 120 題適齡題庫 • 跨科共通帳號</span>
+          <h1>星穹健康與體育魔法學院</h1>
+          <p>華麗 3D 星光學園 × 帥氣男主＆華麗女主 × 錯題特訓營 × 台灣神獸</p>
         </div>
       </div>
 
+      <!-- Live 3D Hero Turntable Showcase -->
+      <div class="hero-preview-box">
+        <canvas id="hero-preview-canvas" width="320" height="190"></canvas>
+        <div id="hero-preview-caption" class="hero-preview-caption">👦 星辰少年勇者 • 星辰聖光騎士 • 拖曳 360° 欣賞造型</div>
+      </div>
+
       <div class="form-step">
-        <label class="step-label">1. 選擇你的年級（自動配對適齡健體題庫）</label>
-        <div id="ob-grades" class="grade-grid"></div>
+        <label class="step-label">1. 選擇主角造型（跨科通用，男帥女美！）</label>
+        <div id="ob-genders" class="gender-grid"></div>
       </div>
 
       <div class="form-step">
@@ -37,11 +43,16 @@
       </div>
 
       <div class="form-step">
-        <label class="step-label" for="ob-name">3. 幫你的勇者取個名字（資料 100% 只存本機裝置）</label>
-        <input id="ob-name" type="text" maxlength="12" placeholder="例如：操場閃電俠" value="活力小勇者" />
+        <label class="step-label">3. 選擇年級（每階段 40 題適齡健體題庫＋錯題重練）</label>
+        <div id="ob-grades" class="grade-grid"></div>
       </div>
 
-      <button id="btn-enter-academy" class="cta-btn" type="button">✨ 踏入 3D 健康與體育魔法學院！</button>
+      <div class="form-step">
+        <label class="step-label" for="ob-name">4. 勇者暱稱（免個資，跨科自動共用）</label>
+        <input id="ob-name" type="text" maxlength="12" placeholder="例如：操場閃電俠" value="星辰小勇者" />
+      </div>
+
+      <button id="btn-enter-academy" class="cta-btn" type="button">✨ 踏入華麗 3D 星穹魔法學院！</button>
     </div>
   </div>
 
@@ -52,7 +63,7 @@
         <span id="hud-avatar" class="hero-emoji">🛡️</span>
         <div class="hero-info">
           <div class="hero-name-row">
-            <strong id="hud-name">活力小勇者</strong>
+            <strong id="hud-name">星辰小勇者</strong>
             <span id="hud-grade" class="mini-tag">三年級</span>
             <span id="hud-lvl" class="lvl-tag">Lv.1</span>
           </div>
@@ -64,27 +75,27 @@
         <div class="glass-pill stat-chip" title="活力星幣（錢包＋活存）">
           <span>⭐</span><strong id="hud-stars">80</strong>
         </div>
-        <div class="glass-pill stat-chip honor-chip" title="體能榮譽點（可換真實獎勵券）">
+        <div class="glass-pill stat-chip honor-chip" title="跨科榮譽點（師長頒發，換真實獎勵券）">
           <span>🏅</span><strong id="hud-honor">20</strong>
         </div>
         <div class="glass-pill stat-chip egg-chip" title="神獸蛋孵化能量">
           <span>🥚</span><strong id="hud-egg">2/5</strong>
         </div>
         <button id="btn-mute" class="glass-icon-btn" type="button" aria-label="音效開關">🔊</button>
-        <button id="btn-setup" class="glass-icon-btn" type="button" aria-label="切換年級與角色" title="切換年級與角色">⚙️</button>
+        <button id="btn-setup" class="glass-icon-btn" type="button" aria-label="切換造型與年級" title="切換造型與年級">⚙️</button>
       </div>
     </div>
 
     <div id="village-hint" class="village-hint">
-      👆 拖曳旋轉 3D 魔法校園，點擊任何 3D 建築或下方按鈕讓勇者走過去！
+      ✨ 拖曳旋轉 3D 星穹魔法校園，點擊任何聖殿建築或下方按鈕讓勇者走過去！
     </div>
   </header>
 
   <!-- 3D Pop-Up Magic Book Overlay (when mode === 'BOOK') -->
   <section id="book-hud" class="book-hud" hidden>
     <div class="book-top-bar">
-      <button id="btn-book-back" class="glass-btn" type="button">↩ 返回 3D 廣場</button>
-      <div class="book-title-pill">📖 3D 立體翻頁健體魔法書</div>
+      <button id="btn-book-back" class="glass-btn" type="button">↩ 返回 3D 星穹廣場</button>
+      <div class="book-title-pill">📖 3D 立體翻頁星穹魔法書</div>
     </div>
 
     <div class="book-bottom-panel glass-card">
@@ -96,6 +107,7 @@
         </div>
         <div class="realm-meta">
           <span id="book-realm-mastery" class="mastery-pill">已精通 0 題</span>
+          <button id="btn-start-wrong-review" class="mini-btn review-btn" type="button" hidden>🔥 錯題特訓營 (0 題)</button>
           <button id="btn-start-battle" class="cta-btn small-cta" type="button">⚔️ 進入 3D 試煉戰鬥！</button>
         </div>
       </div>
@@ -136,14 +148,14 @@
       <p id="battle-hint-text" class="hint-banner" hidden></p>
       <h2 id="battle-question" class="battle-question">題目載入中…</h2>
 
-      <div id="read-lock-banner" class="read-lock-banner" hidden>👀 先把題目看清楚喔… (1.5s)</div>
+      <div id="read-lock-banner" class="read-lock-banner" hidden>👀 先把題目看清楚喔…</div>
 
       <div id="battle-options" class="battle-options"></div>
 
       <!-- Mandatory Error Reflection Box (shown after wrong answer) -->
       <div id="reflection-box" class="reflection-box" hidden>
         <div class="reflect-exp" id="reflect-exp"></div>
-        <div class="reflect-ask">📝 選一個錯因反思，就能領取專屬小祕訣繼續戰鬥：</div>
+        <div class="reflect-ask">📝 選一個錯因反思，此題會自動收進「🔥 錯題特訓營」幫你變強：</div>
         <div id="reflect-reasons" class="reflect-reasons"></div>
         <div id="reflect-tip" class="reflect-tip" hidden></div>
         <button id="btn-battle-next" class="cta-btn small-cta" type="button" hidden>繼續下一題 ➔</button>
@@ -160,10 +172,10 @@
   <!-- Bottom 6-Building Village Dock (always cleanly separated, hidden when modal/battle open) -->
   <nav id="village-dock" class="village-dock" aria-label="魔法學院建築導覽" hidden>
     <button class="dock-btn main-dock" data-building="book" type="button"><span>🏟️</span><small>健體試煉</small></button>
-    <button class="dock-btn" data-building="pets" type="button"><span>🥚</span><small>魔寵小屋</small></button>
-    <button class="dock-btn" data-building="quests" type="button"><span>📜</span><small>體能任務</small></button>
-    <button class="dock-btn" data-building="bank" type="button"><span>🏦</span><small>活力銀行</small></button>
-    <button class="dock-btn" data-building="safety" type="button"><span>🛡️</span><small>安全尖兵</small></button>
+    <button class="dock-btn" data-building="pets" type="button"><span>🥚</span><small>神獸小屋</small></button>
+    <button class="dock-btn" data-building="quests" type="button"><span>📜</span><small>體能打卡</small></button>
+    <button class="dock-btn" data-building="bank" type="button"><span>🏦</span><small>星穹銀行</small></button>
+    <button class="dock-btn" data-building="safety" type="button"><span>🛡️</span><small>安全燈塔</small></button>
     <button class="dock-btn" data-building="hall" type="button"><span>🏆</span><small>榮譽殿堂</small></button>
   </nav>
 
@@ -184,46 +196,62 @@
 
         <div class="egg-progress-card">
           <div class="egg-prog-top">
-            <strong id="pet-energy-label">蛋能量：2 / 5（答題或完成體能任務集氣！）</strong>
+            <strong id="pet-energy-label">蛋能量：2 / 5（答題或錯題特訓集氣！）</strong>
             <button id="btn-hatch-egg" class="cta-btn tiny-cta" type="button" hidden>✨ 立即孵化！</button>
           </div>
           <div class="energy-track"><div id="pet-energy-fill" class="energy-fill" style="width:40%"></div></div>
           <div class="pet-quick-row">
             <button id="btn-buy-energy" class="mini-btn" type="button">⭐ 花 30 星幣幫蛋加速集氣 (+2)</button>
             <button id="btn-view-egg" class="mini-btn" type="button">🥚 切回看神獸蛋</button>
+            <button id="btn-view-hero-pet" class="mini-btn" type="button">✨ 360° 看我的主角</button>
           </div>
         </div>
 
-        <h3 class="sub-heading">🐾 台灣神獸夥伴圖鑑（<span id="pet-dex-count">0 / 12</span>）</h3>
+        <h3 class="sub-heading">🐾 跨科共通台灣神獸圖鑑（<span id="pet-dex-count">0 / 12</span>）</h3>
         <div id="pet-grid" class="pet-grid"></div>
       </div>
 
-      <!-- Sheet 2: 📜 每日體能挑戰＆師長簽核 -->
+      <!-- Sheet 2: 📜 每日體能打卡日誌＆師長簽核（純榮譽點，不刷星幣，零預設密碼！） -->
       <div id="sheet-quests" class="sheet-body" hidden>
         <div class="checkin-banner">
           <div>
-            <strong>🌟 每日活力報到</strong>
+            <strong>🌟 每日活力報到 • <span id="habit-streak-pill" class="mini-tag cap-open">🔥 連續打卡 0 天</span></strong>
             <p>每天簽到領 +25 ⭐ 活力星幣與 +1 蛋能量（限每日一次）！</p>
           </div>
           <button id="btn-checkin" class="cta-btn tiny-cta" type="button">✨ 今日簽到</button>
         </div>
 
-        <h3 class="sub-heading">🏃 真實生活體能與健康行動（寫下行動 → 師長簽核領點數）</h3>
+        <h3 class="sub-heading">🏃 真實生活體能行動日誌（累積連續天數 → 師長批次核發 🏅 榮譽點）</h3>
         <div id="quest-list" class="quest-list"></div>
 
-        <div class="guardian-panel">
+        <!-- Adult First-Time Private PIN Setup (shown only when guardianPin === null) -->
+        <div id="guardian-setup-panel" class="guardian-panel" hidden>
           <div class="guardian-head">
             <div>
-              <strong>👨‍👩‍👧 老師／家長簽核區</strong>
-              <p id="guardian-pending-desc">目前沒有待簽核項目。孩子送出實作紀錄後，請輸入 4 位數密碼核發點數！</p>
+              <strong>🔐 請由老師或家長首次設定 4 位數專屬簽核密碼</strong>
+              <p>為避免孩子猜到預設密碼，本系統不設預設碼！設定後即可批次簽核頒發 🏅 榮譽點。</p>
+            </div>
+          </div>
+          <div class="guardian-controls">
+            <input id="guardian-set-pin1" type="password" inputmode="numeric" maxlength="4" placeholder="輸入 4 位數字密碼" aria-label="設定師長密碼" />
+            <input id="guardian-set-pin2" type="password" inputmode="numeric" maxlength="4" placeholder="再輸入一次確認" aria-label="確認師長密碼" />
+            <button id="btn-guardian-setpin" class="cta-btn tiny-cta" type="button">🔐 啟用專屬密碼</button>
+          </div>
+        </div>
+
+        <!-- Adult Batch Approval Panel (shown once private PIN is configured) -->
+        <div id="guardian-approve-panel" class="guardian-panel" hidden>
+          <div class="guardian-head">
+            <div>
+              <strong>👨‍👩‍👧 老師／家長批次簽核區（頒發 🏅 榮譽點）</strong>
+              <p id="guardian-pending-desc">目前沒有待簽核項目。星幣僅由答題與錯題特訓產生，體能行動由師長核發真實 🏅 榮譽點！</p>
             </div>
             <span id="guardian-pending-badge" class="mini-tag">0 項待簽核</span>
           </div>
           <div class="guardian-controls">
-            <input id="guardian-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="師長 4 位密碼（預設 1234）" aria-label="師長簽核 4 位數密碼" />
-            <button id="btn-guardian-approve" class="cta-btn tiny-cta" type="button">✅ 一鍵簽核發點數</button>
+            <input id="guardian-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="請由師長輸入專屬 4 位密碼" aria-label="師長簽核密碼" />
+            <button id="btn-guardian-approve" class="cta-btn tiny-cta" type="button">✅ 一鍵簽核發榮譽點</button>
           </div>
-          <small class="guardian-hint">💡 預設密碼為 <code>1234</code>，可隨時到「🏆 榮譽殿堂」變更密碼，避免孩子自行按完成刷點數。</small>
         </div>
       </div>
 
@@ -294,18 +322,18 @@
       <div id="sheet-hall" class="sheet-body" hidden>
         <div class="hall-summary">
           <div>
-            <h3 id="hall-hero-title">🛡️ 活力小勇者 • Lv.1</h3>
+            <h3 id="hall-hero-title">🛡️ 星辰小勇者 • Lv.1</h3>
             <p id="hall-stats-line">累計答對 0 題 • 正確率 0% • 已孵出 0 隻台灣神獸</p>
           </div>
-          <button id="btn-reopen-setup" class="mini-btn" type="button">✏️ 切換年級／職業</button>
+          <button id="btn-reopen-setup" class="mini-btn" type="button">✨ 切換造型／年級</button>
         </div>
 
         <div class="passport-card">
           <div class="passport-top">
-            <strong>🌐 跨學院共通帳號護照（已升級雙層架構）</strong>
-            <span class="mini-tag cap-open">✓ 跨科互通就緒</span>
+            <strong>🌐 跨學院共通帳號護照（雙層架構就緒）</strong>
+            <span class="mini-tag cap-open">✓ 120 題庫・錯題本</span>
           </div>
-          <p id="passport-desc">帳號層 <code>magic_academy_account_v1</code>（勇者、12 神獸、活力銀行）與科目層 <code>pe</code> 已獨立儲存，未來數學／國語／英語學院將自動共用同一隻神獸與銀行！</p>
+          <p id="passport-desc">帳號層 <code>magic_academy_account_v1</code>（男女主角造型、12 神獸、活力銀行）與科目層 <code>pe</code> 已獨立儲存，未來數學／國語／英語學院自動共用！</p>
         </div>
 
         <h3 class="sub-heading">📊 健體五大領域成長雷達</h3>
@@ -314,9 +342,9 @@
         <h3 class="sub-heading">🧠 錯因反思分析（給老師與家長的貼心觀察）</h3>
         <div id="reflection-report" class="reflection-report"></div>
 
-        <h3 class="sub-heading">🔐 老師／家長簽核密碼設定（預設 1234）</h3>
-        <div class="pin-change-row">
-          <input id="pin-old-input" type="password" inputmode="numeric" maxlength="4" placeholder="舊密碼" aria-label="舊密碼" />
+        <h3 class="sub-heading">🔐 老師／家長專屬簽核密碼管理</h3>
+        <div id="hall-pin-box" class="pin-change-row">
+          <input id="pin-old-input" type="password" inputmode="numeric" maxlength="4" placeholder="目前密碼" aria-label="目前密碼" />
           <input id="pin-new-input" type="password" inputmode="numeric" maxlength="4" placeholder="新 4 位數密碼" aria-label="新密碼" />
           <button id="btn-change-pin" class="mini-btn gold-mini" type="button">更新密碼</button>
         </div>

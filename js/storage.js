@@ -19,33 +19,34 @@ export function getTodayStr(nowMs = Date.now()) {
 export function createDefaultAccount(nowMs = Date.now()) {
   const today = getTodayStr(nowMs);
   return {
-    version: 2,
+    version: 3,
     profile: {
       onboarded: false,
-      name: '活力小勇者',
+      name: '星辰小勇者',
       grade: 3,
+      gender: 'boy',      // 'boy' | 'girl' (shared across ALL academies!)
       heroClass: 'knight',
-      guardianPin: '1234'
+      guardianPin: null   // ZERO hardcoded default PIN! Adult sets on first use.
     },
     progression: {
       level: 1,
       xp: 0
     },
     economy: {
-      stars: 80,          // ⭐ 跨科共通活力星幣（錢包）
+      stars: 80,          // ⭐ 跨科共通活力星幣（只從可驗證的答題／錯題重練／安全題／簽到獲得）
       bankDemand: 50,     // 🏦 跨科活存（2%/日）
       bankFixed: [],      // [{ id, amount, days, rate, createdAt, matureAt }]
       autoSavePct: 20,    // 🐷 先存再花比例 (%)
-      honorPoints: 20,    // 🏅 跨科榮譽點（可換老師／家長獎勵券）
+      honorPoints: 20,    // 🏅 跨科榮譽點（可換老師／家長真實獎勵券）
       lastInterestDate: today,
       ledger: [
-        { time: today, text: '🎁 魔法學院新生禮：活力星幣 +80、活存 +50、榮譽點 +20' }
+        { time: today, text: '🎁 星穹學院新生禮：活力星幣 +80、活存 +50、榮譽點 +20' }
       ],
       redeemedCoupons: []
     },
     pets: {
       eggEnergy: 2,       // 0..5（滿 5 立即孵出跨科共通台灣神獸）
-      owned: [],          // ['bear', ...]
+      owned: [],
       activePetId: null
     },
     settings: {
@@ -58,19 +59,26 @@ export function createDefaultAccount(nowMs = Date.now()) {
 export function createDefaultSubject(subjectId = SUBJECT_ID, nowMs = Date.now()) {
   const today = getTodayStr(nowMs);
   return {
-    version: 2,
+    version: 3,
     subjectId,
     totalCorrect: 0,
     totalAnswered: 0,
     realmCorrect: { fitness: 0, balls: 0, nutrition: 0, safety: 0, mind: 0 },
     reflections: { fast: 0, concept: 0, guess: 0, mix: 0 },
+    wrongBook: [],        // ['f_m2', ...] 錯題重練本（征服後移除）
+    habitStreak: 0,       // 🔥 真實生活體能連續打卡天數
+    lastHabitDate: '',
     dailyDate: today,
-    dailyPending: [],     // [{ questId, note, submittedAt }] — 等師長輸入 PIN 簽核
-    dailyApproved: [],    // ['rope', ...] — 今日已簽核完成，不可重複領
+    dailyPending: [],     // [{ questId, note, submittedAt }] — 等師長批次簽核榮譽點
+    dailyApproved: [],    // ['rope', ...] — 今日已簽核完成
     checkedInDate: '',
     safetyDoneDate: today,
     safetyDoneToday: []   // ['sq1', ...] — 每題安全情境每日限領一次獎勵
   };
+}
+
+export function hasGuardianPin(account) {
+  return Boolean(account?.profile?.guardianPin && /^\d{4}$/.test(String(account.profile.guardianPin)));
 }
 
 function normalizeFixedDeposit(item, nowMs = Date.now()) {
@@ -92,7 +100,7 @@ function mergeAccount(raw, nowMs = Date.now()) {
   if (!raw || typeof raw !== 'object') return def;
   const today = getTodayStr(nowMs);
   const merged = {
-    version: 2,
+    version: 3,
     profile: { ...def.profile, ...(raw.profile || {}) },
     progression: { ...def.progression, ...(raw.progression || {}) },
     economy: {
@@ -114,9 +122,16 @@ function mergeAccount(raw, nowMs = Date.now()) {
       ? [...new Set([...raw.academiesVisited, SUBJECT_ID])]
       : [SUBJECT_ID]
   };
-  if (!/^\d{4}$/.test(String(merged.profile.guardianPin || ''))) {
-    merged.profile.guardianPin = '1234';
+  if (merged.profile.gender !== 'boy' && merged.profile.gender !== 'girl') {
+    merged.profile.gender = 'boy';
   }
+  // Security upgrade: clear legacy exposed '1234' default PIN from v2 so adults set a private PIN!
+  if (!merged.profile.guardianPin || (raw.version === 2 && merged.profile.guardianPin === '1234')) {
+    merged.profile.guardianPin = null;
+  } else if (!/^\d{4}$/.test(String(merged.profile.guardianPin))) {
+    merged.profile.guardianPin = null;
+  }
+
   // Daily demand interest payout (2%/day, capped at +30/day)
   if (merged.economy.lastInterestDate !== today && merged.economy.bankDemand > 0) {
     const interest = Math.min(30, Math.max(1, Math.round(merged.economy.bankDemand * 0.02)));
@@ -135,12 +150,15 @@ function mergeSubject(raw, subjectId = SUBJECT_ID, nowMs = Date.now()) {
   const sameDaily = raw.dailyDate === today;
   const sameSafety = raw.safetyDoneDate === today;
   return {
-    version: 2,
+    version: 3,
     subjectId,
     totalCorrect: Number(raw.totalCorrect) || 0,
     totalAnswered: Number(raw.totalAnswered) || 0,
     realmCorrect: { ...def.realmCorrect, ...(raw.realmCorrect || {}) },
     reflections: { ...def.reflections, ...(raw.reflections || {}) },
+    wrongBook: Array.isArray(raw.wrongBook) ? [...new Set(raw.wrongBook)] : [],
+    habitStreak: Number(raw.habitStreak) || 0,
+    lastHabitDate: typeof raw.lastHabitDate === 'string' ? raw.lastHabitDate : '',
     dailyDate: today,
     dailyPending: sameDaily && Array.isArray(raw.dailyPending) ? raw.dailyPending : [],
     dailyApproved: sameDaily && Array.isArray(raw.dailyApproved) ? raw.dailyApproved : [],
@@ -155,10 +173,11 @@ function migrateLegacyV1(legacy, subjectId = SUBJECT_ID, nowMs = Date.now()) {
   const account = mergeAccount({
     profile: {
       onboarded: Boolean(legacy.onboarded),
-      name: legacy.name || '活力小勇者',
+      name: legacy.name || '星辰小勇者',
       grade: Number(legacy.grade) || 3,
+      gender: 'boy',
       heroClass: legacy.heroClass || 'knight',
-      guardianPin: '1234'
+      guardianPin: null
     },
     progression: {
       level: Number(legacy.level) || 1,
@@ -191,6 +210,7 @@ function migrateLegacyV1(legacy, subjectId = SUBJECT_ID, nowMs = Date.now()) {
     totalAnswered: Number(legacy.totalAnswered) || 0,
     realmCorrect: legacy.realmCorrect || {},
     reflections: legacy.reflections || {},
+    wrongBook: [],
     dailyDate: legacy.dailyDate || today,
     dailyPending: [],
     dailyApproved: legacy.dailyDate === today && Array.isArray(legacy.dailyDone) ? legacy.dailyDone : [],
@@ -250,7 +270,6 @@ export function grantRewards(account, subject, { stars = 0, honor = 0, xp = 0, r
   let savedToBank = 0;
   let toWallet = stars;
 
-  // 🐷 先存再花自動儲蓄教育機制
   if (stars > 0 && account.economy.autoSavePct > 0) {
     savedToBank = Math.round((stars * account.economy.autoSavePct) / 100);
     toWallet = stars - savedToBank;
@@ -268,11 +287,31 @@ export function grantRewards(account, subject, { stars = 0, honor = 0, xp = 0, r
   }
 
   if (reason && (stars > 0 || honor > 0)) {
-    const bankTxt = savedToBank > 0 ? `（自動先存 ${savedToBank}⭐）` : '';
-    appendLedger(account, `${reason}：+${stars}⭐${bankTxt}${honor > 0 ? ` +${honor}🏅` : ''}`, nowMs);
+    const starTxt = stars > 0 ? `+${stars}⭐${savedToBank > 0 ? `（先存 ${savedToBank}⭐）` : ''}` : '';
+    const honorTxt = honor > 0 ? `${starTxt ? ' ' : ''}+${honor}🏅` : '';
+    appendLedger(account, `${reason}：${starTxt}${honorTxt}`, nowMs);
   }
   writeAcademyState(account, subject);
   return { leveledUp, savedToBank, toWallet };
+}
+
+// --- Wrong Book (錯題重練本) ---
+export function recordWrongQuestion(account, subject, questionId) {
+  if (!questionId) return;
+  if (!subject.wrongBook.includes(questionId)) {
+    subject.wrongBook.push(questionId);
+    writeAcademyState(account, subject);
+  }
+}
+
+export function clearWrongQuestion(account, subject, questionId) {
+  const idx = subject.wrongBook.indexOf(questionId);
+  if (idx >= 0) {
+    subject.wrongBook.splice(idx, 1);
+    writeAcademyState(account, subject);
+    return true;
+  }
+  return false;
 }
 
 // --- Fixed Deposit (定存開立、到期領息、提前解約退還本金) ---
@@ -314,7 +353,6 @@ export function claimFixedDeposit(account, subject, cdId, { forceEarly = false, 
     writeAcademyState(account, subject);
     return { ok: true, matured: true, principal: cd.amount, interest, payout };
   } else {
-    // 提前解約：全額退還本金、不計息（不鎖死學生的錢，同時建立定存紀律）
     account.economy.stars += cd.amount;
     appendLedger(account, `🔓 提前解約 ${cd.days} 天定存：退還本金 ${cd.amount}⭐（未滿期不計息）`, nowMs);
     writeAcademyState(account, subject);
@@ -322,7 +360,32 @@ export function claimFixedDeposit(account, subject, cdId, { forceEarly = false, 
   }
 }
 
-// --- Daily Physical Quests (學生提交回報 -> 師長 PIN 簽核核發，杜絕自己點完成刷點數) ---
+// --- Guardian Private PIN Setup (ZERO exposed default PIN!) ---
+export function setupGuardianPin(account, subject, pin, confirmPin) {
+  const p1 = String(pin || '').trim();
+  const p2 = String(confirmPin || '').trim();
+  if (!/^\d{4}$/.test(p1)) return { ok: false, reason: 'invalid_format' };
+  if (p1 !== p2) return { ok: false, reason: 'mismatch' };
+  account.profile.guardianPin = p1;
+  writeAcademyState(account, subject);
+  return { ok: true };
+}
+
+export function changeGuardianPin(account, subject, oldPin, newPin) {
+  if (!hasGuardianPin(account)) return { ok: false, reason: 'not_set' };
+  if (String(oldPin || '').trim() !== String(account.profile.guardianPin)) {
+    return { ok: false, reason: 'wrong_old_pin' };
+  }
+  const cleanNew = String(newPin || '').trim();
+  if (!/^\d{4}$/.test(cleanNew)) {
+    return { ok: false, reason: 'invalid_format' };
+  }
+  account.profile.guardianPin = cleanNew;
+  writeAcademyState(account, subject);
+  return { ok: true };
+}
+
+// --- Daily Physical Habits (Builds Streak + Pending Honor Points ONLY — NO Star Coin Farming!) ---
 function syncDailyBucket(subject, nowMs = Date.now()) {
   const today = getTodayStr(nowMs);
   if (subject.dailyDate !== today) {
@@ -344,11 +407,17 @@ export function submitDailyQuest(account, subject, questId, note, nowMs = Date.n
   if (!cleanNote) {
     return { ok: false, reason: 'note_required' };
   }
+  const today = getTodayStr(nowMs);
+  if (subject.lastHabitDate !== today) {
+    const yesterday = getTodayStr(nowMs - 86400000);
+    subject.habitStreak = subject.lastHabitDate === yesterday ? subject.habitStreak + 1 : 1;
+    subject.lastHabitDate = today;
+  }
   const d = new Date(nowMs);
   const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   subject.dailyPending.push({ questId, note: cleanNote, submittedAt: hhmm });
   writeAcademyState(account, subject);
-  return { ok: true };
+  return { ok: true, streak: subject.habitStreak };
 }
 
 export function cancelPendingQuest(account, subject, questId, nowMs = Date.now()) {
@@ -362,6 +431,9 @@ export function cancelPendingQuest(account, subject, questId, nowMs = Date.now()
 
 export function approvePendingQuests(account, subject, questDefs, pinInput, nowMs = Date.now()) {
   syncDailyBucket(subject, nowMs);
+  if (!hasGuardianPin(account)) {
+    return { ok: false, reason: 'pin_not_set' };
+  }
   if (String(pinInput || '').trim() !== String(account.profile.guardianPin)) {
     return { ok: false, reason: 'wrong_pin' };
   }
@@ -369,7 +441,6 @@ export function approvePendingQuests(account, subject, questDefs, pinInput, nowM
     return { ok: false, reason: 'empty' };
   }
 
-  let totalStars = 0;
   let totalHonor = 0;
   let totalXp = 0;
   let approvedCount = 0;
@@ -379,10 +450,8 @@ export function approvePendingQuests(account, subject, questDefs, pinInput, nowM
     const def = questDefs.find((q) => q.id === item.questId);
     if (!def) continue;
     subject.dailyApproved.push(item.questId);
-    totalStars += def.stars;
     totalHonor += def.honor;
-    totalXp += 30;
-    account.pets.eggEnergy = Math.min(5, account.pets.eggEnergy + 1);
+    totalXp += 25;
     approvedCount += 1;
   }
   subject.dailyPending = [];
@@ -392,34 +461,22 @@ export function approvePendingQuests(account, subject, questDefs, pinInput, nowM
     return { ok: false, reason: 'empty' };
   }
 
+  // Only awards real-life Honor Points + XP (Stars stay strictly tied to verifiable learning!)
   const rewardResult = grantRewards(
     account,
     subject,
     {
-      stars: totalStars,
+      stars: 0,
       honor: totalHonor,
       xp: totalXp,
-      reason: `✅ 師長簽核 ${approvedCount} 項體能行動`
+      reason: `✅ 師長批次簽核 ${approvedCount} 項體能行動`
     },
     nowMs
   );
-  return { ok: true, approvedCount, totalStars, totalHonor, rewardResult };
+  return { ok: true, approvedCount, totalHonor, rewardResult };
 }
 
-export function changeGuardianPin(account, subject, oldPin, newPin) {
-  if (String(oldPin || '').trim() !== String(account.profile.guardianPin)) {
-    return { ok: false, reason: 'wrong_old_pin' };
-  }
-  const cleanNew = String(newPin || '').trim();
-  if (!/^\d{4}$/.test(cleanNew)) {
-    return { ok: false, reason: 'invalid_format' };
-  }
-  account.profile.guardianPin = cleanNew;
-  writeAcademyState(account, subject);
-  return { ok: true };
-}
-
-// --- Safety Quiz Anti-Farming (每題每日僅第一次答對給獎勵，重答進入純複習模式) ---
+// --- Safety Quiz Anti-Farming (每題每日僅第一次答對給獎勵) ---
 export function isSafetyClaimedToday(subject, quizId, nowMs = Date.now()) {
   const today = getTodayStr(nowMs);
   if (subject.safetyDoneDate !== today) {
@@ -453,7 +510,6 @@ export function recordSafetyAnswer(account, subject, quiz, isCorrect, nowMs = Da
   return { ok: true, rewarded: true, alreadyClaimed: false, rewardResult };
 }
 
-// Uncollected-first fair gacha hatch (stored in shared account layer across ALL academies!)
 export function hatchNewPet(account, subject, nowMs = Date.now()) {
   const uncollected = PETS.filter((p) => !account.pets.owned.includes(p.id));
   const pool = uncollected.length > 0 ? uncollected : PETS;
@@ -467,10 +523,9 @@ export function hatchNewPet(account, subject, nowMs = Date.now()) {
   return { pet: picked, isNew };
 }
 
-// Unified Cross-Academy Backup Export / Import
 export function exportFullBackup(account, subject, nowMs = Date.now()) {
   return {
-    version: 2,
+    version: 3,
     exportedAt: new Date(nowMs).toISOString(),
     account,
     subjects: {
@@ -485,7 +540,7 @@ export function importFullBackup(parsed, subjectId = SUBJECT_ID, nowMs = Date.no
   }
   let nextAccount;
   let nextSubject;
-  if (parsed.version === 2 && parsed.account) {
+  if ((parsed.version === 2 || parsed.version === 3) && parsed.account) {
     nextAccount = mergeAccount(parsed.account, nowMs);
     const subData = parsed.subjects?.[subjectId] || null;
     nextSubject = mergeSubject(subData, subjectId, nowMs);

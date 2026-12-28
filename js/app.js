@@ -1,6 +1,7 @@
 import {
   SUBJECT_ID,
   GRADES,
+  GENDERS,
   HERO_CLASSES,
   REALMS,
   REFLECTION_REASONS,
@@ -10,24 +11,29 @@ import {
   REWARD_COUPONS,
   RARITY_COLORS,
   shuffleQuestionOptions,
-  getQuestionsFor
+  getQuestionsFor,
+  getQuestionsByIds
 } from './curriculum.js';
 import { audio } from './audio.js';
 import {
   ACCOUNT_KEY,
   subjectStorageKey,
   getTodayStr,
+  hasGuardianPin,
   loadAcademyState,
   writeAcademyState,
   xpNeededForLevel,
   appendLedger,
   grantRewards,
+  recordWrongQuestion,
+  clearWrongQuestion,
   openFixedDeposit,
   claimFixedDeposit,
+  setupGuardianPin,
+  changeGuardianPin,
   submitDailyQuest,
   cancelPendingQuest,
   approvePendingQuests,
-  changeGuardianPin,
   isSafetyClaimedToday,
   recordSafetyAnswer,
   hatchNewPet,
@@ -42,6 +48,9 @@ audio.setMuted(account.settings.muted);
 // DOM
 const worldCanvas = document.getElementById('world-canvas');
 const onboardingOverlay = document.getElementById('onboarding-overlay');
+const heroPreviewCanvas = document.getElementById('hero-preview-canvas');
+const heroPreviewCaption = document.getElementById('hero-preview-caption');
+const obGendersEl = document.getElementById('ob-genders');
 const obGradesEl = document.getElementById('ob-grades');
 const obClassesEl = document.getElementById('ob-classes');
 const obNameInput = document.getElementById('ob-name');
@@ -66,6 +75,7 @@ const realmTabsEl = document.getElementById('realm-tabs');
 const bookRealmTitle = document.getElementById('book-realm-title');
 const bookRealmDesc = document.getElementById('book-realm-desc');
 const bookRealmMastery = document.getElementById('book-realm-mastery');
+const btnStartWrongReview = document.getElementById('btn-start-wrong-review');
 const btnStartBattle = document.getElementById('btn-start-battle');
 
 const battleHud = document.getElementById('battle-hud');
@@ -112,12 +122,19 @@ const petEnergyFill = document.getElementById('pet-energy-fill');
 const btnHatchEgg = document.getElementById('btn-hatch-egg');
 const btnBuyEnergy = document.getElementById('btn-buy-energy');
 const btnViewEgg = document.getElementById('btn-view-egg');
+const btnViewHeroPet = document.getElementById('btn-view-hero-pet');
 const petDexCount = document.getElementById('pet-dex-count');
 const petGridEl = document.getElementById('pet-grid');
 
 // Quests DOM
+const habitStreakPill = document.getElementById('habit-streak-pill');
 const btnCheckin = document.getElementById('btn-checkin');
 const questListEl = document.getElementById('quest-list');
+const guardianSetupPanel = document.getElementById('guardian-setup-panel');
+const guardianSetPin1 = document.getElementById('guardian-set-pin1');
+const guardianSetPin2 = document.getElementById('guardian-set-pin2');
+const btnGuardianSetPin = document.getElementById('btn-guardian-setpin');
+const guardianApprovePanel = document.getElementById('guardian-approve-panel');
 const guardianPendingDesc = document.getElementById('guardian-pending-desc');
 const guardianPendingBadge = document.getElementById('guardian-pending-badge');
 const guardianPinInput = document.getElementById('guardian-pin-input');
@@ -191,7 +208,8 @@ const scene3d = new AcademyScene3D(worldCanvas, {
   onFootstep: () => audio.step(),
   onBuildingClick: (id) => navigateToBuilding(id)
 });
-const petTurntable = new PetTurntable3D(pet3dCanvas);
+const petTurntable = new PetTurntable3D(pet3dCanvas, 320, 220);
+const heroPreviewTurntable = new PetTurntable3D(heroPreviewCanvas, 320, 190);
 
 // App Navigation State
 let activeRealmIdx = 0;
@@ -201,11 +219,47 @@ let currentSafetyQ = null;
 let battle = null;
 let readLockTimer = null;
 
-// --- Onboarding Setup ---
+// --- Onboarding / Character Creator (with Live 3D Boy & Girl Hero Showcase!) ---
 let draftGrade = account.profile.grade;
+let draftGender = account.profile.gender || 'boy';
 let draftClass = account.profile.heroClass;
 
+function syncHeroPreview() {
+  const gObj = GENDERS.find((x) => x.id === draftGender) || GENDERS[0];
+  const cObj = HERO_CLASSES.find((x) => x.id === draftClass) || HERO_CLASSES[0];
+  heroPreviewTurntable.showHero(draftClass, draftGender);
+  heroPreviewCaption.textContent = `${gObj.emoji} ${gObj.title} • ${cObj.name} • 拖曳 360° 欣賞造型`;
+}
+
 function renderOnboarding() {
+  obGendersEl.innerHTML = '';
+  for (const gd of GENDERS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `choice-btn${gd.id === draftGender ? ' active' : ''}`;
+    b.innerHTML = `<span style="font-size:1.35rem">${gd.emoji}</span><strong>${gd.label}</strong><small>${gd.title}</small>`;
+    b.addEventListener('click', () => {
+      draftGender = gd.id;
+      audio.chime();
+      renderOnboarding();
+    });
+    obGendersEl.appendChild(b);
+  }
+
+  obClassesEl.innerHTML = '';
+  for (const c of HERO_CLASSES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `choice-btn${c.id === draftClass ? ' active' : ''}`;
+    b.innerHTML = `<span style="font-size:1.25rem">${c.emoji}</span><strong>${c.name}</strong>`;
+    b.addEventListener('click', () => {
+      draftClass = c.id;
+      audio.chime();
+      renderOnboarding();
+    });
+    obClassesEl.appendChild(b);
+  }
+
   obGradesEl.innerHTML = '';
   for (const g of GRADES) {
     const b = document.createElement('button');
@@ -219,39 +273,30 @@ function renderOnboarding() {
     obGradesEl.appendChild(b);
   }
 
-  obClassesEl.innerHTML = '';
-  for (const c of HERO_CLASSES) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `choice-btn${c.id === draftClass ? ' active' : ''}`;
-    b.innerHTML = `<span style="font-size:1.35rem">${c.emoji}</span><strong>${c.name}</strong>`;
-    b.addEventListener('click', () => {
-      draftClass = c.id;
-      renderOnboarding();
-    });
-    obClassesEl.appendChild(b);
-  }
   obNameInput.value = account.profile.name;
+  syncHeroPreview();
 }
 
 btnEnterAcademy.addEventListener('click', () => {
   account.profile.grade = draftGrade;
+  account.profile.gender = draftGender;
   account.profile.heroClass = draftClass;
-  account.profile.name = (obNameInput.value || '活力小勇者').trim().slice(0, 12);
+  account.profile.name = (obNameInput.value || '星辰小勇者').trim().slice(0, 12);
   account.profile.onboarded = true;
   writeAcademyState(account, subject);
   onboardingOverlay.hidden = true;
   audio.chime();
-  scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy);
+  scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
   enterVillageMode();
-  showToast(`✨ 歡迎 ${account.profile.name}（${GRADES.find((g) => g.id === account.profile.grade).label}）來到 3D 健體魔法學院！`);
+  const gd = GENDERS.find((x) => x.id === account.profile.gender) || GENDERS[0];
+  showToast(`✨ 歡迎 ${gd.emoji} ${account.profile.name}（${GRADES.find((g) => g.id === account.profile.grade).label}）踏入星穹魔法學院！`);
 });
 
 // --- HUD & Village Navigation ---
 function updateTopHUD() {
-  const cls = HERO_CLASSES.find((c) => c.id === account.profile.heroClass) || HERO_CLASSES[0];
+  const gd = GENDERS.find((x) => x.id === account.profile.gender) || GENDERS[0];
   const gr = GRADES.find((g) => g.id === account.profile.grade) || GRADES[2];
-  hudAvatar.textContent = cls.emoji;
+  hudAvatar.textContent = gd.emoji;
   hudName.textContent = account.profile.name;
   hudGrade.textContent = gr.label;
   hudLvl.textContent = `Lv.${account.progression.level}`;
@@ -298,12 +343,13 @@ btnMute.addEventListener('click', () => {
 
 btnSetup.addEventListener('click', () => {
   draftGrade = account.profile.grade;
+  draftGender = account.profile.gender || 'boy';
   draftClass = account.profile.heroClass;
   renderOnboarding();
   onboardingOverlay.hidden = false;
 });
 
-// --- 3D Pop-Up Magic Book ---
+// --- 3D Pop-Up Magic Book & Mistake Review Camp ---
 function openMagicBook() {
   closeSheet();
   mainHud.hidden = true;
@@ -333,6 +379,10 @@ function renderBookUI() {
   bookRealmTitle.textContent = `${r.emoji} ${r.name}`;
   bookRealmDesc.textContent = r.desc;
   bookRealmMastery.textContent = `已精通 ${subject.realmCorrect[r.id] || 0} 題`;
+
+  const wCount = subject.wrongBook.length;
+  btnStartWrongReview.hidden = wCount === 0;
+  btnStartWrongReview.textContent = `🔥 錯題特訓營 (${wCount} 題)`;
 }
 
 btnBookBack.addEventListener('click', () => {
@@ -341,16 +391,31 @@ btnBookBack.addEventListener('click', () => {
 });
 
 btnStartBattle.addEventListener('click', () => {
-  startRealmBattle(REALMS[activeRealmIdx]);
+  startRealmBattle(REALMS[activeRealmIdx], false);
 });
 
-// --- 3D Battle Arena with Shuffled Options, Anti-Guess & Mandatory Reflection ---
-function startRealmBattle(realm) {
-  // getQuestionsFor already returns every question with Fisher-Yates shuffled options!
-  const pool = getQuestionsFor(realm.id, account.profile.grade);
-  const picked = fisherYates(pool.slice(0, 4)).slice(0, 3);
+btnStartWrongReview.addEventListener('click', () => {
+  if (subject.wrongBook.length === 0) return;
+  startRealmBattle(REALMS[activeRealmIdx], true);
+});
+
+// --- 3D Battle Arena (120-Q Shuffled Pool + Mistake Review Camp!) ---
+function startRealmBattle(realm, isReviewMode = false) {
+  let picked;
+  if (isReviewMode) {
+    const wrongPool = getQuestionsByIds(subject.wrongBook);
+    picked = fisherYates(wrongPool).slice(0, 3);
+  } else {
+    // 8 grade-appropriate primary questions per realm -> shuffle all 8 so kids get fresh variety across battles!
+    const pool = getQuestionsFor(realm.id, account.profile.grade);
+    const primaryCount = Math.min(8, pool.length);
+    picked = fisherYates(pool.slice(0, primaryCount)).slice(0, 3);
+  }
+  if (!picked || picked.length === 0) return;
+
   battle = {
     realm,
+    isReviewMode,
     questions: picked,
     qIdx: 0,
     hearts: 3,
@@ -361,7 +426,7 @@ function startRealmBattle(realm) {
   bookHud.hidden = true;
   battleHud.hidden = false;
   scratchpadBox.hidden = true;
-  scene3d.setMode('BATTLE', realm.id);
+  scene3d.setMode('BATTLE', isReviewMode ? picked[0].realm : realm.id);
   renderBattleQuestion();
 }
 
@@ -371,8 +436,10 @@ function renderBattleQuestion() {
   battle.markedGuess = false;
 
   battleHearts.textContent = '❤️'.repeat(battle.hearts) + '🖤'.repeat(Math.max(0, 3 - battle.hearts));
-  battleMonsterLabel.textContent = `${battle.realm.monster.emoji} ${battle.realm.monster.name} (${battle.qIdx + 1}/${battle.questions.length})`;
-  battleRealmTag.textContent = `${battle.realm.short} • ${GRADES.find((g) => g.id === account.profile.grade).label}`;
+  const titlePrefix = battle.isReviewMode ? '🔥 錯題特訓' : `${battle.realm.monster.emoji} ${battle.realm.monster.name}`;
+  battleMonsterLabel.textContent = `${titlePrefix} (${battle.qIdx + 1}/${battle.questions.length})`;
+  const qRealm = REALMS.find((x) => x.id === q.realm) || battle.realm;
+  battleRealmTag.textContent = `${battle.isReviewMode ? '🔥 錯題復仇' : qRealm.short} • ${GRADES.find((g) => g.id === account.profile.grade).label}`;
   battleQuestionEl.textContent = q.q;
   battleHintText.hidden = true;
   battleHintText.textContent = `💡 提示：${q.hint}`;
@@ -387,12 +454,11 @@ function renderBattleQuestion() {
     btn.type = 'button';
     btn.className = 'opt-btn';
     btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
-    btn.disabled = true; // Anti-guess short read lock!
+    btn.disabled = true;
     btn.addEventListener('click', () => submitBattleAnswer(idx, btn));
     battleOptionsEl.appendChild(btn);
   });
 
-  // 1.1s Read-Before-Answer anti-guessing lock
   clearTimeout(readLockTimer);
   readLockBanner.hidden = false;
   readLockBanner.textContent = '👀 先把題目讀清楚再出招…';
@@ -420,21 +486,25 @@ function submitBattleAnswer(choiceIdx, clickedBtn) {
     audio.spellHit();
     battle.correctCount += 1;
     subject.totalCorrect += 1;
-    subject.realmCorrect[battle.realm.id] = (subject.realmCorrect[battle.realm.id] || 0) + 1;
+    subject.realmCorrect[q.realm] = (subject.realmCorrect[q.realm] || 0) + 1;
     account.pets.eggEnergy = Math.min(5, account.pets.eggEnergy + 1);
-    const earnedStars = battle.markedGuess ? 12 : 20;
+
+    const clearedWrong = clearWrongQuestion(account, subject, q.id);
+    const earnedStars = battle.isReviewMode || clearedWrong ? 25 : (battle.markedGuess ? 12 : 20);
     const rew = grantRewards(account, subject, {
       stars: earnedStars,
       honor: 3,
-      xp: 25,
-      reason: `${battle.realm.emoji} ${battle.realm.name}答對`
+      xp: clearedWrong ? 35 : 25,
+      reason: clearedWrong ? '🔥 征服錯題成功' : `${battle.realm.emoji} ${battle.realm.name}答對`
     });
-    correctExpEl.textContent = `✨ 魔法命中！${q.exp}（+${earnedStars}⭐、+3🏅、蛋能量 ${account.pets.eggEnergy}/5${rew.leveledUp ? ' 🎉 升級啦！' : ''}）`;
+    const bonusNote = clearedWrong ? ' 🏆 已從錯題本破關移除！' : '';
+    correctExpEl.textContent = `✨ 魔法命中！${q.exp}（+${earnedStars}⭐、+3🏅、蛋能量 ${account.pets.eggEnergy}/5${bonusNote}${rew.leveledUp ? ' 🎉 升級啦！' : ''}）`;
     correctBox.hidden = false;
     btnCorrectNext.textContent = battle.qIdx + 1 >= battle.questions.length ? '🏆 凱旋勝利結算！' : '太神啦！下一題 ➔';
   } else {
     audio.wrong();
     clickedBtn.classList.add('wrong');
+    recordWrongQuestion(account, subject, q.id);
     battle.hearts = Math.max(0, battle.hearts - 1);
     battleHearts.textContent = '❤️'.repeat(battle.hearts) + '🖤'.repeat(Math.max(0, 3 - battle.hearts));
 
@@ -468,15 +538,20 @@ function submitBattleAnswer(choiceIdx, clickedBtn) {
 
 function advanceBattle() {
   if (battle.hearts <= 0 || battle.qIdx + 1 >= battle.questions.length) {
-    const won = battle.correctCount >= 2;
+    const won = battle.correctCount >= Math.min(2, battle.questions.length);
     if (won) {
-      grantRewards(account, subject, { stars: 25, honor: 5, xp: 30, reason: `🏆 擊退 ${battle.realm.monster.name}` });
+      grantRewards(account, subject, {
+        stars: 25,
+        honor: 5,
+        xp: 30,
+        reason: battle.isReviewMode ? '🔥 完成錯題特訓營' : `🏆 擊退 ${battle.realm.monster.name}`
+      });
       audio.hatch();
       showToast(`🏆 試煉過關！額外獎勵 +25⭐ +5🏅${account.pets.eggEnergy >= 5 ? ' • 🥚 神獸蛋可以孵化啦！' : ''}`);
     } else {
-      showToast('💪 每次錯因反思都會讓你更強！調整一下再來挑戰！');
+      showToast('💪 錯題已收進「🔥 錯題特訓營」，隨時回來復仇拿高分！');
     }
-    scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy);
+    scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
     openMagicBook();
     return;
   }
@@ -534,11 +609,11 @@ btnBattlePad.addEventListener('click', () => {
 
 // --- Liquid Glass Sheets Manager ---
 const SHEET_TITLES = {
-  pets: '🥚 跨科共通台灣神獸小屋（360° 3D 鑑賞）',
-  quests: '📜 每日體能挑戰＆師長簽核',
-  bank: '🏦 跨科活力雙幣銀行＆定存管理',
-  safety: '🛡️ 運動安全＆健康防雷小尖兵',
-  hall: '🏆 榮譽升級殿堂＆跨科學習報告'
+  pets: '🥚 幻彩神獸水晶屋（360° 3D 鑑賞）',
+  quests: '📜 每日體能行動日誌＆師長簽核',
+  bank: '🏦 跨科星穹雙幣銀行＆定存管理',
+  safety: '🛡️ 聖光守護燈塔＆安全防雷小尖兵',
+  hall: '🏆 榮譽星冠殿堂＆跨科學習報告'
 };
 
 function openSheet(name) {
@@ -546,7 +621,7 @@ function openSheet(name) {
   sheetTitleEl.textContent = SHEET_TITLES[name] || '';
   Object.entries(sheets).forEach(([k, el]) => (el.hidden = k !== name));
   sheetBackdrop.hidden = false;
-  villageDock.hidden = true; // Clean zero-overlap while sheet is open!
+  villageDock.hidden = true;
 
   if (name === 'pets') renderPetSheet();
   else if (name === 'quests') renderQuestSheet();
@@ -568,10 +643,10 @@ sheetBackdrop.addEventListener('click', (e) => {
   if (e.target === sheetBackdrop) closeSheet();
 });
 
-// --- Sheet 1: Pet House (Cross-Academy Shared!) ---
+// --- Sheet 1: Pet House ---
 function renderPetSheet() {
   const en = Math.min(5, account.pets.eggEnergy);
-  petEnergyLabel.textContent = en >= 5 ? '✨ 能量滿格 (5/5)！可以立刻孵化台灣神獸！' : `神獸蛋能量：${en} / 5（答題或師長簽核體能任務集氣）`;
+  petEnergyLabel.textContent = en >= 5 ? '✨ 能量滿格 (5/5)！可以立刻孵化台灣神獸！' : `神獸蛋能量：${en} / 5（答題或錯題特訓集氣）`;
   petEnergyFill.style.width = `${(en / 5) * 100}%`;
   btnHatchEgg.hidden = en < 5;
   petDexCount.textContent = `${account.pets.owned.length} / ${PETS.length}`;
@@ -602,17 +677,17 @@ function renderPetSheet() {
     `;
     card.addEventListener('click', () => {
       if (!owned) {
-        showToast('🥚 答對健體題目或完成體能任務集滿 5 點能量就能孵出喔！');
+        showToast('🥚 答對健體題目或征服錯題集滿 5 點能量就能孵出喔！');
         return;
       }
       account.pets.activePetId = p.id;
       writeAcademyState(account, subject);
-      scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy);
+      scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
       petTurntable.showPet(p);
       petStageCaption.textContent = `${p.emoji} ${p.name}：${p.desc}`;
       renderPetSheet();
       audio.chime();
-      showToast(`🐾 已派「${p.emoji} ${p.name}」陪你逛 3D 魔法校園！`);
+      showToast(`🐾 已派「${p.emoji} ${p.name}」陪你逛 3D 星穹校園！`);
     });
     petGridEl.appendChild(card);
   }
@@ -623,9 +698,16 @@ btnViewEgg.addEventListener('click', () => {
   petStageCaption.textContent = `🥚 神秘台灣神獸蛋（${account.pets.eggEnergy}/5）• 拖曳 360° 旋轉`;
 });
 
+btnViewHeroPet.addEventListener('click', () => {
+  const gd = GENDERS.find((x) => x.id === account.profile.gender) || GENDERS[0];
+  const cls = HERO_CLASSES.find((c) => c.id === account.profile.heroClass) || HERO_CLASSES[0];
+  petTurntable.showHero(account.profile.heroClass, account.profile.gender);
+  petStageCaption.textContent = `${gd.emoji} ${account.profile.name}（${gd.title}・${cls.name}）• 拖曳 360° 鑑賞`;
+});
+
 btnBuyEnergy.addEventListener('click', () => {
   if (account.economy.stars < 30) {
-    showToast('⭐ 星幣不足 30，快去闖關或完成體能任務賺星幣吧！');
+    showToast('⭐ 星幣不足 30，快去闖關或錯題特訓賺星幣吧！');
     return;
   }
   account.economy.stars -= 30;
@@ -643,18 +725,19 @@ btnHatchEgg.addEventListener('click', () => {
   if (account.pets.eggEnergy < 5) return;
   const { pet, isNew } = hatchNewPet(account, subject);
   audio.hatch();
-  scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy);
+  scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
   updateTopHUD();
   renderPetSheet();
   showToast(`🎉 喀嚓！孵出${isNew ? '全新' : ''}台灣神獸「${pet.emoji} ${pet.name} (${pet.rarity})」！`);
 });
 
-// --- Sheet 2: Daily Quests (Self-Report + Guardian PIN Approval Anti-Farming!) ---
+// --- Sheet 2: Daily Habits (Honor-Only + Zero Exposed Default PIN!) ---
 function renderQuestSheet() {
   const today = getTodayStr();
   const checked = subject.checkedInDate === today;
   btnCheckin.disabled = checked;
   btnCheckin.textContent = checked ? '✓ 今日已簽到' : '✨ 今日簽到 (+25⭐)';
+  habitStreakPill.textContent = `🔥 連續打卡 ${subject.habitStreak || 0} 天`;
 
   questListEl.innerHTML = '';
   for (const q of DAILY_QUESTS) {
@@ -669,7 +752,7 @@ function renderQuestSheet() {
         <div class="quest-row-top">
           <div class="quest-info">
             <strong>${q.emoji} ${q.title}</strong>
-            <small>${q.desc}（+${q.stars}⭐ / +${q.honor}🏅 / +1🥚）</small>
+            <small>${q.desc}（師長已核發 +${q.honor}🏅）</small>
           </div>
           <span class="mini-tag cap-open">✅ 師長已簽核</span>
         </div>
@@ -679,7 +762,7 @@ function renderQuestSheet() {
         <div class="quest-row-top">
           <div class="quest-info">
             <strong>${q.emoji} ${q.title}</strong>
-            <small>獎勵待核發：+${q.stars}⭐ / +${q.honor}🏅 / +1🥚</small>
+            <small>待師長核發真實榮譽點：+${q.honor}🏅</small>
           </div>
           <span class="mini-tag">⏳ 待師長簽核</span>
         </div>
@@ -698,12 +781,12 @@ function renderQuestSheet() {
         <div class="quest-row-top">
           <div class="quest-info">
             <strong>${q.emoji} ${q.title}</strong>
-            <small>${q.desc}（+${q.stars}⭐ / +${q.honor}🏅 / +1🥚）</small>
+            <small>${q.desc}（累積打卡天數 • 師長簽核 +${q.honor}🏅）</small>
           </div>
         </div>
         <div class="quest-note-row">
           <input class="quest-note-input" type="text" maxlength="60" placeholder="${escapeHtml(q.placeholder)}" aria-label="${escapeHtml(q.title)}實作紀錄" />
-          <button class="mini-btn gold-mini" type="button">📤 送出簽核</button>
+          <button class="mini-btn gold-mini" type="button">📝 記錄打卡</button>
         </div>
       `;
       const input = row.querySelector('.quest-note-input');
@@ -712,14 +795,14 @@ function renderQuestSheet() {
         const res = submitDailyQuest(account, subject, q.id, input.value);
         if (!res.ok) {
           if (res.reason === 'note_required') {
-            showToast('✏️ 請先簡單寫下你今天做了什麼（例如：跳繩 100 下）再送出喔！');
+            showToast('✏️ 請先簡單寫下你今天做了什麼再送出打卡喔！');
             input.focus();
           }
           return;
         }
         audio.chime();
         renderQuestSheet();
-        showToast(`📤 已送出「${q.title}」！請找老師或爸媽在下方輸入密碼簽核！`);
+        showToast(`🔥 打卡成功（連續 ${res.streak} 天）！已送進待簽核清單，師長可批次頒發 🏅 榮譽點！`);
       };
       submitBtn.addEventListener('click', handleSubmit);
       input.addEventListener('keydown', (e) => {
@@ -729,30 +812,49 @@ function renderQuestSheet() {
     questListEl.appendChild(row);
   }
 
-  const pCount = subject.dailyPending.length;
-  guardianPendingBadge.textContent = `${pCount} 項待簽核`;
-  guardianPendingDesc.textContent = pCount > 0
-    ? `孩子已送出 ${pCount} 項真實體能行動，確認完成後輸入 4 位數師長密碼即可一次核發星幣與榮譽點！`
-    : '目前沒有待簽核項目。孩子寫下實作紀錄送出後，請輸入 4 位數密碼核發點數！';
-  btnGuardianApprove.disabled = pCount === 0;
+  // Zero-Default-PIN Security Panel Switching!
+  const pinReady = hasGuardianPin(account);
+  guardianSetupPanel.hidden = pinReady;
+  guardianApprovePanel.hidden = !pinReady;
+
+  if (pinReady) {
+    const pCount = subject.dailyPending.length;
+    guardianPendingBadge.textContent = `${pCount} 項待簽核`;
+    guardianPendingDesc.textContent = pCount > 0
+      ? `孩子已記錄 ${pCount} 項真實體能行動，確認完成後輸入師長專屬 4 位密碼即可一次核發 🏅 榮譽點！`
+      : '目前沒有待簽核項目。星幣僅由答題與錯題特訓產生，體能行動由師長批次頒發真實 🏅 榮譽點！';
+    btnGuardianApprove.disabled = pCount === 0;
+  }
 }
+
+btnGuardianSetPin.addEventListener('click', () => {
+  const res = setupGuardianPin(account, subject, guardianSetPin1.value, guardianSetPin2.value);
+  if (!res.ok) {
+    audio.wrong();
+    if (res.reason === 'invalid_format') showToast('⚠️ 請輸入 4 位數字密碼（0–9）喔！');
+    else showToast('⚠️ 兩次輸入的密碼不一致，請重新確認！');
+    return;
+  }
+  guardianSetPin1.value = '';
+  guardianSetPin2.value = '';
+  audio.hatch();
+  renderQuestSheet();
+  showToast('🔐 師長專屬簽核密碼已安全啟用！以後請直接用這組密碼核發榮譽點！');
+});
 
 btnGuardianApprove.addEventListener('click', () => {
   const res = approvePendingQuests(account, subject, DAILY_QUESTS, guardianPinInput.value);
   if (!res.ok) {
-    if (res.reason === 'wrong_pin') {
-      audio.wrong();
-      showToast('🔒 師長密碼不正確！請由老師或家長輸入正確 4 位數密碼（預設 1234）。');
-    } else {
-      showToast('目前沒有待簽核的體能任務喔！');
-    }
+    audio.wrong();
+    if (res.reason === 'wrong_pin') showToast('🔒 師長密碼不正確，請由老師或家長輸入專屬 4 位密碼！');
+    else showToast('目前沒有待簽核的體能行動喔！');
     return;
   }
   guardianPinInput.value = '';
   audio.hatch();
   updateTopHUD();
   renderQuestSheet();
-  showToast(`✅ 師長簽核完成！核發 ${res.approvedCount} 項任務：+${res.totalStars}⭐ +${res.totalHonor}🏅！`);
+  showToast(`✅ 師長批次簽核完成！頒發 ${res.approvedCount} 項體能榮譽：+${res.totalHonor}🏅！`);
 });
 
 btnCheckin.addEventListener('click', () => {
@@ -767,7 +869,7 @@ btnCheckin.addEventListener('click', () => {
   showToast('🌟 簽到成功！獲得 +25⭐、+5🏅、神獸蛋 +1 能量！');
 });
 
-// --- Sheet 3: Vitality Dual-Currency Bank (with Full Fixed Deposit Lifecycle!) ---
+// --- Sheet 3: Vitality Dual-Currency Bank ---
 function formatRemaining(ms) {
   if (ms <= 0) return '已到期';
   const totalHrs = Math.ceil(ms / 3600000);
@@ -785,7 +887,6 @@ function renderBankSheet() {
   autosaveLabel.textContent = `${account.economy.autoSavePct}%`;
   couponHonorBalEl.textContent = `${account.economy.honorPoints} 🏅`;
 
-  // Active Fixed Deposit List
   fixedDepositListEl.innerHTML = '';
   const nowMs = Date.now();
   if (account.economy.bankFixed.length === 0) {
@@ -936,7 +1037,7 @@ btnFixed50.addEventListener('click', () => {
   showToast('🔒 成功開立 7 天定存 50⭐！到期可領 58⭐，急用也能隨時解約領回本金！');
 });
 
-// --- Sheet 4: Safety & Anti-Scam Guard (Runtime Shuffle + Once-Per-Day Reward Cap!) ---
+// --- Sheet 4: Safety & Anti-Scam Guard ---
 function renderSafetySheet() {
   const rawSq = SAFETY_QUIZZES[safetyIdx % SAFETY_QUIZZES.length];
   const sq = shuffleQuestionOptions(rawSq);
@@ -997,12 +1098,13 @@ btnSafetyNext.addEventListener('click', () => {
 
 // --- Sheet 5: Honor Hall & Cross-Academy Report ---
 function renderHallSheet() {
+  const gd = GENDERS.find((x) => x.id === account.profile.gender) || GENDERS[0];
   const cls = HERO_CLASSES.find((c) => c.id === account.profile.heroClass) || HERO_CLASSES[0];
   const gr = GRADES.find((g) => g.id === account.profile.grade) || GRADES[2];
   const acc = subject.totalAnswered > 0 ? Math.round((subject.totalCorrect / subject.totalAnswered) * 100) : 0;
-  hallHeroTitle.textContent = `${cls.emoji} ${account.profile.name}（${gr.label}・${cls.name}）Lv.${account.progression.level}`;
-  hallStatsLine.textContent = `健體累計答對 ${subject.totalCorrect}/${subject.totalAnswered} 題（正確率 ${acc}%）• 跨科台灣神獸 ${account.pets.owned.length}/${PETS.length} 隻`;
-  passportDescEl.innerHTML = `共用帳號層 <code>${ACCOUNT_KEY}</code>（勇者、12 神獸、活力銀行）與科目層 <code>${subjectStorageKey(SUBJECT_ID)}</code> 已獨立儲存（已連線學院：${account.academiesVisited.join('、')}），未來數學／國語／英語學院將無縫共用同一隻神獸與銀行！`;
+  hallHeroTitle.textContent = `${gd.emoji} ${account.profile.name}（${gr.label}・${cls.name}）Lv.${account.progression.level}`;
+  hallStatsLine.textContent = `健體答對 ${subject.totalCorrect}/${subject.totalAnswered} 題（${acc}%）• 錯題本 ${subject.wrongBook.length} 題 • 神獸 ${account.pets.owned.length}/${PETS.length} 隻`;
+  passportDescEl.innerHTML = `共用帳號層 <code>${ACCOUNT_KEY}</code>（男女主角造型、12 神獸、活力銀行）與科目層 <code>${subjectStorageKey(SUBJECT_ID)}</code> 已獨立儲存（已連線：${account.academiesVisited.join('、')}），未來數學／國語／英語學院無縫共用！`;
 
   masteryBarsEl.innerHTML = '';
   for (const r of REALMS) {
@@ -1024,12 +1126,32 @@ function renderHallSheet() {
     d.innerHTML = `<span>${rr.label}</span><strong>${subject.reflections[rr.id] || 0} 次</strong>`;
     reflectionReportEl.appendChild(d);
   }
+
+  // Adapt PIN box if adult hasn't set PIN yet!
+  const pinReady = hasGuardianPin(account);
+  pinOldInput.placeholder = pinReady ? '目前 4 位密碼' : '新設 4 位密碼';
+  pinNewInput.placeholder = pinReady ? '新 4 位密碼' : '再次輸入確認';
+  btnChangePin.textContent = pinReady ? '更新密碼' : '首次設定密碼';
 }
 
 btnChangePin.addEventListener('click', () => {
+  if (!hasGuardianPin(account)) {
+    const res = setupGuardianPin(account, subject, pinOldInput.value, pinNewInput.value);
+    if (!res.ok) {
+      if (res.reason === 'invalid_format') showToast('⚠️ 密碼必須為 4 位數字喔！');
+      else showToast('⚠️ 兩次輸入的密碼不一致！');
+      return;
+    }
+    pinOldInput.value = '';
+    pinNewInput.value = '';
+    audio.hatch();
+    renderHallSheet();
+    showToast('🔐 師長專屬 4 位簽核密碼已首次設定完成！');
+    return;
+  }
   const res = changeGuardianPin(account, subject, pinOldInput.value, pinNewInput.value);
   if (!res.ok) {
-    if (res.reason === 'wrong_old_pin') showToast('🔒 舊密碼錯誤（初次預設為 1234）！');
+    if (res.reason === 'wrong_old_pin') showToast('🔒 目前密碼輸入錯誤！');
     else showToast('⚠️ 新密碼必須為 4 位數字喔！');
     return;
   }
@@ -1042,6 +1164,7 @@ btnChangePin.addEventListener('click', () => {
 btnReopenSetup.addEventListener('click', () => {
   closeSheet();
   draftGrade = account.profile.grade;
+  draftGender = account.profile.gender || 'boy';
   draftClass = account.profile.heroClass;
   renderOnboarding();
   onboardingOverlay.hidden = false;
@@ -1065,7 +1188,7 @@ importSaveInput.addEventListener('change', async () => {
     const restored = importFullBackup(parsed, SUBJECT_ID);
     account = restored.account;
     subject = restored.subject;
-    scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy);
+    scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
     updateTopHUD();
     renderHallSheet();
     showToast('✅ 跨科學習紀錄已成功匯入還原！');
@@ -1088,7 +1211,7 @@ window.__PE_ACADEMY__ = {
 };
 
 // Boot
-scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy);
+scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
 if (!account.profile.onboarded) {
   renderOnboarding();
   onboardingOverlay.hidden = false;
@@ -1101,6 +1224,7 @@ function loop(ts) {
   const dt = Math.min(0.05, (ts - lastTs) / 1000);
   lastTs = ts;
   scene3d.render(dt);
+  if (!onboardingOverlay.hidden) heroPreviewTurntable.render(dt);
   if (activeSheet === 'pets') petTurntable.render(dt);
   requestAnimationFrame(loop);
 }
