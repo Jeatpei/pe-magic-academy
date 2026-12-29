@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pe-magic-academy-v6';
+const CACHE_NAME = 'pe-magic-academy-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,8 @@ const ASSETS = [
   './js/scene3d.js',
   './js/app.js',
   './assets/icon.jpg',
-  './vendor/three.module.min.js'
+  './vendor/three.module.min.js',
+  './vendor/qrcode.js'
 ];
 
 self.addEventListener('install', (e) => {

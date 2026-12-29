@@ -47,12 +47,18 @@ import {
   loadCloudSession,
   registerCloudAccount,
   loginCloudAccount,
+  consumeQrLoginParams,
+  qrLoginCloudAccount,
   syncPush,
   flushOfflineQueue,
   hydrateQuestionCache,
   syncQuestionsForGrade,
   getSyncStatusSummary
 } from './sync.js';
+
+// QR sticker login: read fragment + scrub URL before anything else can
+// capture the passport (address bar, history, screenshots).
+const qrLoginParams = consumeQrLoginParams();
 
 let { account, subject } = loadAcademyState(SUBJECT_ID);
 audio.setMuted(account.settings.muted);
@@ -1414,7 +1420,40 @@ if (!account.profile.onboarded) {
 }
 
 // Sync Trigger #1 (Boot silent sync when API_BASE is configured — zero impact in pure-local mode!)
-if (isCloudEnabled()) {
+if (qrLoginParams && isCloudEnabled()) {
+  // Scanned a QR sticker: log in (account switch pushes the previous
+  // child's queued save first, inside qrLoginCloudAccount), merge the
+  // cloud save, and drop straight into the village. Failure keeps the
+  // normal local boot — no scary error modal for kids.
+  showToast('📷 正在用 QR 貼紙登入…');
+  qrLoginCloudAccount(qrLoginParams, account, subject).then((res) => {
+    if (!res.ok) {
+      audio.wrong();
+      showToast(
+        res.error === 'locked'
+          ? '🔒 試太多次了，先休息一下，或找老師幫忙。'
+          : res.error === 'queue_pending'
+            ? '☁️ 上一位勇者的紀錄還沒同步完，連上網路再掃一次喔！'
+            : '🔒 這張 QR 已經失效了，請找老師換一張新的。'
+      );
+      flushOfflineQueue().catch(() => {});
+      return;
+    }
+    account = res.account;
+    subject = res.subject;
+    account.profile.onboarded = true;
+    writeAcademyState(account, subject);
+    onboardingOverlay.hidden = true;
+    passportLoginBox.hidden = true;
+    audio.hatch();
+    scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
+    enterVillageMode();
+    syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
+    showToast(`☁️ 歡迎回來，${account.profile.name}！已同步神獸、星幣與學習紀錄！`);
+  }).catch(() => {
+    showToast('☁️ 現在連不上學院，先用本機模式玩，網路好了再掃一次。');
+  });
+} else if (isCloudEnabled()) {
   flushOfflineQueue().catch(() => {});
   syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
 }

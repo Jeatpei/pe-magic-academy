@@ -1,6 +1,11 @@
 import { API_BASE, SYNC_LIMITS } from './config.js';
 import { GRADES, SUBJECT_ID, applyCloudQuestionsOverlay } from './curriculum.js';
-import { writeAcademyState, importFullBackup } from './storage.js';
+import {
+  writeAcademyState,
+  importFullBackup,
+  createDefaultAccount,
+  createDefaultSubject
+} from './storage.js';
 
 export const CLOUD_SESSION_KEY = 'magic_academy_cloud_session_v1';
 export const SYNC_QUEUE_KEY = 'magic_academy_sync_queue_v1';
@@ -248,21 +253,130 @@ export async function loginCloudAccount({ classCode = '', seatNo = null, nicknam
   if (!res.ok || !res.token) {
     return { ok: false, error: res.error || 'bad_passport' };
   }
+  return finishCloudLogin(res, localAcc, localSub, {
+    classCode: body.classCode || null,
+    seatNo: body.seatNo ?? null
+  });
+}
 
+// Shared post-login handling: merge cloud save with local state, persist session.
+// mergeLocal=false (account switch on a shared device): the previous child's
+// local save must NOT leak into the new account — start from the cloud save
+// (or fresh defaults), keeping only this device's guardianPin.
+function finishCloudLogin(res, localAcc, localSub, { classCode = null, seatNo = null, mergeLocal = true } = {}) {
   const prevSession = loadCloudSession();
-  let merged = { account: localAcc, subject: localSub };
-  if (res.save) {
-    merged = mergeCloudWithLocal(localAcc, localSub, res.save, prevSession?.clientTs || 0);
+  const profile = res.profile || {};
+  let merged;
+  if (mergeLocal) {
+    merged = res.save
+      ? mergeCloudWithLocal(localAcc, localSub, res.save, prevSession?.clientTs || 0)
+      : { account: localAcc, subject: localSub };
+  } else if (res.save) {
+    const localPin = localAcc?.profile?.guardianPin ?? null;
+    merged = importFullBackup(
+      { version: 3, account: res.save.account, subjects: res.save.subjects || {} },
+      localSub.subjectId || SUBJECT_ID
+    );
+    merged.account.profile.guardianPin = localPin;
+    writeAcademyState(merged.account, merged.subject);
+  } else {
+    const localPin = localAcc?.profile?.guardianPin ?? null;
+    merged = {
+      account: createDefaultAccount(),
+      subject: createDefaultSubject(localSub.subjectId || SUBJECT_ID)
+    };
+    merged.account.profile.guardianPin = localPin;
+    if (profile.nickname) merged.account.profile.name = String(profile.nickname).slice(0, 12);
+    writeAcademyState(merged.account, merged.subject);
   }
   saveCloudSession({
-    accountId: res.accountId || prevSession?.accountId || null,
+    accountId: res.accountId || profile.accountId || null,
     token: res.token,
-    classCode: body.classCode || res.classCode || null,
-    seatNo: body.seatNo ?? res.seatNo ?? null,
+    classCode: profile.classCode || classCode || res.classCode || null,
+    seatNo: profile.seatNo ?? seatNo ?? res.seatNo ?? null,
     clientTs: Math.max(Date.now(), Number(res.save?.clientTs) || 0),
     lastSyncAt: Date.now()
   });
-  return { ok: true, account: merged.account, subject: merged.subject };
+  return { ok: true, account: merged.account, subject: merged.subject, profile };
+}
+
+// --- QR sticker login (魔法學院QR登入規格.md) ---
+// QR content: https://…/pe-magic-academy/#qr=v1&c=DY-305&s=12&p=483920
+// Passport lives in the URL fragment (never sent to servers / access logs);
+// read it, then immediately scrub the URL before doing anything else.
+export function readQrLoginParams(loc = typeof window !== 'undefined' ? window.location : null) {
+  if (!loc) return null;
+  for (const raw of [String(loc.hash || '').slice(1), String(loc.search || '').slice(1)]) {
+    if (!raw) continue;
+    const q = new URLSearchParams(raw);
+    if (q.get('qr') !== 'v1') continue;
+    const classCode = String(q.get('c') || '').trim().toUpperCase();
+    const seatNo = parseSeatNo(q.get('s'));
+    const passport = String(q.get('p') || '').trim();
+    if (classCode && seatNo !== null && /^\d{6}$/.test(passport)) {
+      return { classCode, seatNo, passport };
+    }
+    return null; // qr marker present but malformed — treat as invalid sticker
+  }
+  return null;
+}
+
+export function consumeQrLoginParams(win = typeof window !== 'undefined' ? window : null) {
+  if (!win?.location) return null;
+  const params = readQrLoginParams(win.location);
+  const hasQrMarker =
+    /(?:^|[#?&])qr=/.test(String(win.location.hash || '')) ||
+    /(?:^|[#?&])qr=/.test(String(win.location.search || ''));
+  if (hasQrMarker && win.history?.replaceState) {
+    // Scrub passport from address bar / history / screenshots before login.
+    win.history.replaceState(null, '', win.location.pathname);
+  }
+  return params;
+}
+
+export async function qrLoginCloudAccount(params, localAcc, localSub) {
+  if (!isCloudEnabled()) return { ok: false, error: 'local_only' };
+  const classCode = String(params?.classCode || '').trim().toUpperCase();
+  const seatNo = parseSeatNo(params?.seatNo);
+  const passport = String(params?.passport || '').trim();
+  if (!classCode || seatNo === null || !/^\d{6}$/.test(passport)) {
+    return { ok: false, error: 'qr_params_required' };
+  }
+
+  const prevSession = loadCloudSession();
+  const sameIdentity = Boolean(
+    prevSession?.token &&
+    String(prevSession.classCode || '').toUpperCase() === classCode &&
+    Number(prevSession.seatNo) === seatNo
+  );
+  const switching = Boolean(prevSession?.token) && !sameIdentity;
+
+  // Account switch on a shared device: push the previous child's queued
+  // save/logs first, so nothing is lost when the session changes hands.
+  if (switching) {
+    const q = loadSyncQueue();
+    if (q.pendingSave || q.pendingLogs.length > 0) {
+      const flushed = await flushOfflineQueue();
+      const after = loadSyncQueue();
+      if (!flushed.ok && (after.pendingSave || after.pendingLogs.length > 0)) {
+        return { ok: false, error: 'queue_pending' };
+      }
+    }
+  }
+
+  const res = await apiRequest('/api/qr-login', {
+    method: 'POST',
+    body: { classCode, seatNo, passport }
+  });
+  if (!res.ok || !res.token) {
+    return { ok: false, error: res.error || 'bad_passport' };
+  }
+  const done = finishCloudLogin(res, localAcc, localSub, {
+    classCode,
+    seatNo,
+    mergeLocal: !switching
+  });
+  return { ...done, via: 'qr', switched: switching };
 }
 
 // --- 3.3 & 3.5 Batch Push Save + Battle Answer Logs (with Stale Merge Retry & Offline Queue!) ---

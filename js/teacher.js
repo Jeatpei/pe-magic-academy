@@ -3,7 +3,30 @@ import { QUESTIONS, REALMS } from './curriculum.js';
 
 export const TEACHER_SESSION_KEY = 'magic_academy_teacher_session_v1';
 export const SLIP_WARNING_TEXT =
-  '護照紙條就是鑰匙：請貼在聯絡簿裡，不要借給同學、不要拍照傳給別人。弄丟了找老師重發，舊紙條就作廢。';
+  'QR 貼紙就是鑰匙：貼在聯絡簿裡，掃碼直接登入。不要借給同學、不要拍照傳給別人。弄丟了找老師換新的，舊貼紙就作廢。';
+
+// QR sticker login URL (魔法學院QR登入規格.md): passport in URL fragment,
+// never sent to servers or written into access logs.
+export function buildQrLoginUrl(academyBaseUrl, classCode, seatNo, passport) {
+  const base = String(academyBaseUrl || '').replace(/#.*$/, '');
+  return `${base}#qr=v1&c=${encodeURIComponent(classCode)}&s=${Number(seatNo)}&p=${passport}`;
+}
+
+// Render QR as inline SVG via vendored qrcode-generator (vendor/qrcode.js,
+// MIT, Kazuhiko Arase) — fully offline, no CDN. Returns '' if unavailable
+// so the printed 6-digit code still works as manual fallback.
+export function renderQrSvg(text) {
+  try {
+    const factory = typeof window !== 'undefined' ? window.qrcode : globalThis.qrcode;
+    if (typeof factory !== 'function') return '';
+    const qr = factory(0, 'M'); // typeNumber 0 = auto-detect smallest fit
+    qr.addData(String(text));
+    qr.make();
+    return qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+  } catch (_) {
+    return '';
+  }
+}
 
 let runtimeApiBase = API_BASE;
 let runtimeFetch = (...args) => fetch(...args);
@@ -238,17 +261,22 @@ function formatLastSeen(ts) {
 }
 
 function renderSlipCardHtml(classCode, item, academyUrl) {
+  const qrLoginUrl =
+    item.qrLoginUrl || buildQrLoginUrl(`https://${academyUrl}`, classCode, item.seatNo, item.passport);
+  const qrSvg = renderQrSvg(qrLoginUrl);
   return `
     <article class="passport-slip">
       <div class="slip-head">
-        <span>✨ 星穹魔法學院・勇者護照</span>
-        <span>✂️ 沿虛線剪下</span>
+        <span>✨ 星穹魔法學院・勇者 QR 貼紙</span>
+        <span>✂️ 沿虛線剪下貼聯絡簿</span>
       </div>
       <div class="slip-meta">
         <span>班級 <strong>${escapeHtml(classCode)}</strong></span>
         <span>座號 <strong>${escapeHtml(item.seatNo)} 號</strong></span>
         <span>${escapeHtml(item.nickname || `${item.seatNo}號勇者`)}</span>
       </div>
+      ${qrSvg ? `<div class="slip-qr">${qrSvg}</div>` : ''}
+      <div class="slip-scan-note">📷 用相機掃 QR 直接登入（備援護照碼在下方）</div>
       <div class="slip-code-box">${escapeHtml(item.passport)}</div>
       <div class="slip-url">登入網址：${escapeHtml(academyUrl)}</div>
       <p class="slip-warn">${SLIP_WARNING_TEXT}</p>
@@ -400,8 +428,8 @@ if (typeof document !== 'undefined') {
     }
     printSheetEl.innerHTML = `
       <div class="print-header-note">
-        <strong>🏫 星穹魔法學院・班級護照紙條（班級：${escapeHtml(classCode)}・共 ${items.length} 張）</strong><br />
-        🔒 老師保管提醒：紙條請當個資保管，發完多餘的請銷毀；不要把全班紙條照片傳到群組。
+        <strong>🏫 星穹魔法學院・班級 QR 貼紙（班級：${escapeHtml(classCode)}・共 ${items.length} 張）</strong><br />
+        🔒 老師保管提醒：QR 貼紙就是鑰匙，請當個資保管，發完多餘的請銷毀；不要把全班貼紙照片傳到群組。
       </div>
       <div class="print-slips-grid">
         ${items.map((item) => renderSlipCardHtml(classCode, item, academyUrl)).join('')}
@@ -519,7 +547,7 @@ if (typeof document !== 'undefined') {
             <td title="${escapeHtml(seen.title)}">${escapeHtml(seen.label)}</td>
             <td class="col-actions">
               <div class="row-actions">
-                <button class="btn btn-outline btn-sm" type="button" data-action="reset" data-seat="${escapeHtml(row.seatNo)}">🔑 重設護照碼</button>
+                <button class="btn btn-outline btn-sm" type="button" data-action="reset" data-seat="${escapeHtml(row.seatNo)}">🖨️ 重印 QR</button>
                 ${
                   row.isTeacher
                     ? '<span class="teacher-tag">不可刪除</span>'
@@ -681,7 +709,7 @@ if (typeof document !== 'undefined') {
         batchPreviewGrid.innerHTML = created
           .map((item) => renderSlipCardHtml(currentSession.classCode, item, academyUrl))
           .join('');
-        btnPrintBatch.textContent = `🖨️ 立即列印 A4 護照紙條（共 ${created.length} 張）`;
+        btnPrintBatch.textContent = `🖨️ 立即列印 A4 QR 貼紙（共 ${created.length} 張）`;
         printDeckPanel.hidden = false;
         renderPrintSheet(currentSession.classCode, created);
       } else {
@@ -722,7 +750,7 @@ if (typeof document !== 'undefined') {
     batchPreviewGrid.innerHTML = '';
     printDeckPanel.hidden = true;
     printSheetEl.innerHTML = '';
-    showToast('✅ 已清除畫面上的明碼護照紙條');
+    showToast('✅ 已清除畫面上的明碼 QR 貼紙');
   });
 
   // --- Roster Search & Row Actions ---
@@ -737,7 +765,7 @@ if (typeof document !== 'undefined') {
 
     if (btn.dataset.action === 'reset') {
       pendingResetRow = row;
-      resetConfirmDesc.textContent = `對象：${currentSession.classCode} 班 ${row.seatNo} 號（${row.nickname || `${row.seatNo}號勇者`}）`;
+      resetConfirmDesc.textContent = `對象：${currentSession.classCode} 班 ${row.seatNo} 號（${row.nickname || `${row.seatNo}號勇者`}）。重印 QR 會重設護照碼：舊貼紙立刻失效，印出新貼紙給孩子。`;
       modalResetConfirm.hidden = false;
     } else if (btn.dataset.action === 'delete' && !row.isTeacher) {
       pendingDeleteRow = row;
@@ -773,13 +801,21 @@ if (typeof document !== 'undefined') {
       lastResetResult = {
         seatNo: res.seatNo ?? pendingResetRow.seatNo,
         nickname: res.nickname || pendingResetRow.nickname || `${pendingResetRow.seatNo}號勇者`,
-        passport: res.passport
+        passport: res.passport,
+        qrLoginUrl: res.qrLoginUrl || null
       };
       modalResetConfirm.hidden = true;
       pendingResetRow = null;
 
       resultStudentTitle.textContent = `${currentSession.classCode}・${lastResetResult.seatNo} 號（${lastResetResult.nickname}）`;
       resultPassportCode.textContent = lastResetResult.passport;
+      const resultQrEl = document.getElementById('result-qr');
+      if (resultQrEl) {
+        resultQrEl.innerHTML = renderQrSvg(
+          lastResetResult.qrLoginUrl ||
+            buildQrLoginUrl(`https://${academyUrl}`, currentSession.classCode, lastResetResult.seatNo, lastResetResult.passport)
+        );
+      }
       modalPassportResult.hidden = false;
     } finally {
       btnResetConfirm.disabled = false;
@@ -806,6 +842,8 @@ if (typeof document !== 'undefined') {
   btnResultClose.addEventListener('click', () => {
     lastResetResult = null;
     resultPassportCode.textContent = '000000';
+    const resultQrEl = document.getElementById('result-qr');
+    if (resultQrEl) resultQrEl.innerHTML = '';
     modalPassportResult.hidden = true;
     if (currentBatchCreated.length > 0 && currentSession) {
       renderPrintSheet(currentSession.classCode, currentBatchCreated);

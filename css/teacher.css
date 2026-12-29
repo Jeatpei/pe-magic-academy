@@ -508,6 +508,31 @@ html, body {
   border-radius: 8px;
   color: #0f172a;
 }
+.slip-qr {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 0;
+}
+.slip-qr svg {
+  width: 32mm;
+  height: 32mm;
+  max-width: 70%;
+}
+.slip-scan-note {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #312e81;
+}
+.result-qr {
+  display: flex;
+  justify-content: center;
+  margin: 10px auto 4px;
+}
+.result-qr svg {
+  width: 180px;
+  height: 180px;
+}
 .slip-url {
   font-size: 0.72rem;
   color: #475569;
@@ -719,8 +744,16 @@ html, body {
   }
   .print-slips-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6mm;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5mm;
+  }
+  .slip-qr svg {
+    width: 30mm;
+    height: 30mm;
+  }
+  .slip-scan-note {
+    font-size: 8.5pt;
+    color: #000000;
   }
   .passport-slip {
     break-inside: avoid;
