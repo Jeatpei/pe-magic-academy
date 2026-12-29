@@ -1,32 +1,11 @@
 import { API_BASE, SYNC_LIMITS } from './config.js';
 import { QUESTIONS, REALMS } from './curriculum.js';
+import qrcode from '../vendor/qrcode.mjs';
 
 export const TEACHER_SESSION_KEY = 'magic_academy_teacher_session_v1';
+export const DEFAULT_ACADEMY_BASE_URL = 'https://jeatpei.github.io/pe-magic-academy/';
 export const SLIP_WARNING_TEXT =
-  'QR 貼紙就是鑰匙：貼在聯絡簿裡，掃碼直接登入。不要借給同學、不要拍照傳給別人。弄丟了找老師換新的，舊貼紙就作廢。';
-
-// QR sticker login URL (魔法學院QR登入規格.md): passport in URL fragment,
-// never sent to servers or written into access logs.
-export function buildQrLoginUrl(academyBaseUrl, classCode, seatNo, passport) {
-  const base = String(academyBaseUrl || '').replace(/#.*$/, '');
-  return `${base}#qr=v1&c=${encodeURIComponent(classCode)}&s=${Number(seatNo)}&p=${passport}`;
-}
-
-// Render QR as inline SVG via vendored qrcode-generator (vendor/qrcode.js,
-// MIT, Kazuhiko Arase) — fully offline, no CDN. Returns '' if unavailable
-// so the printed 6-digit code still works as manual fallback.
-export function renderQrSvg(text) {
-  try {
-    const factory = typeof window !== 'undefined' ? window.qrcode : globalThis.qrcode;
-    if (typeof factory !== 'function') return '';
-    const qr = factory(0, 'M'); // typeNumber 0 = auto-detect smallest fit
-    qr.addData(String(text));
-    qr.make();
-    return qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
-  } catch (_) {
-    return '';
-  }
-}
+  'QR 貼紙就是鑰匙：貼在聯絡簿裡，不要借給同學、不要拍照傳給別人。弄丟了找老師換新的，舊貼紙就作廢。';
 
 let runtimeApiBase = API_BASE;
 let runtimeFetch = (...args) => fetch(...args);
@@ -260,25 +239,50 @@ function formatLastSeen(ts) {
   return { label: `${d.getMonth() + 1}/${d.getDate()}`, title: full };
 }
 
-function renderSlipCardHtml(classCode, item, academyUrl) {
-  const qrLoginUrl =
-    item.qrLoginUrl || buildQrLoginUrl(`https://${academyUrl}`, classCode, item.seatNo, item.passport);
-  const qrSvg = renderQrSvg(qrLoginUrl);
+export function buildQrLoginUrl(classCode, item, baseUrl = DEFAULT_ACADEMY_BASE_URL) {
+  if (item?.qrLoginUrl && typeof item.qrLoginUrl === 'string' && item.qrLoginUrl.trim()) {
+    return item.qrLoginUrl.trim();
+  }
+  const cleanBase = String(baseUrl || DEFAULT_ACADEMY_BASE_URL).replace(/#.*$/, '').replace(/\?.*$/, '');
+  const cc = encodeURIComponent(normalizeClassCode(classCode));
+  const seat = encodeURIComponent(String(item.seatNo));
+  const pass = encodeURIComponent(String(item.passport || '').trim());
+  // §1: Always generate fragment (#) form, NEVER query string (?)!
+  return `${cleanBase}#qr=v1&c=${cc}&s=${seat}&p=${pass}`;
+}
+
+export function generateQrSvg(text, { errorCorrection = 'M', quietZone = 4 } = {}) {
+  const qr = qrcode(0, errorCorrection);
+  qr.addData(String(text || ''));
+  qr.make();
+  const count = qr.getModuleCount();
+  const total = count + quietZone * 2;
+  let paths = '';
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) {
+        paths += `M${c + quietZone},${r + quietZone}h1v1h-1z`;
+      }
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="勇者登入 QR Code"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${paths}" fill="#000000"/></svg>`;
+}
+
+export function renderSlipCardHtml(classCode, item, baseUrl = DEFAULT_ACADEMY_BASE_URL) {
+  const qrUrl = buildQrLoginUrl(classCode, item, baseUrl);
+  const qrSvg = generateQrSvg(qrUrl, { errorCorrection: 'M', quietZone: 4 });
   return `
     <article class="passport-slip">
       <div class="slip-head">
-        <span>✨ 星穹魔法學院・勇者 QR 貼紙</span>
-        <span>✂️ 沿虛線剪下貼聯絡簿</span>
+        <span>✨ 星穹魔法學院</span>
+        <span>班級 ${escapeHtml(classCode)}</span>
       </div>
-      <div class="slip-meta">
-        <span>班級 <strong>${escapeHtml(classCode)}</strong></span>
-        <span>座號 <strong>${escapeHtml(item.seatNo)} 號</strong></span>
-        <span>${escapeHtml(item.nickname || `${item.seatNo}號勇者`)}</span>
+      <div class="slip-seat-row">
+        <span class="slip-seat-big">${escapeHtml(item.seatNo)} 號</span>
+        <span class="slip-nick">${escapeHtml(item.nickname || `${item.seatNo}號勇者`)}</span>
       </div>
-      ${qrSvg ? `<div class="slip-qr">${qrSvg}</div>` : ''}
-      <div class="slip-scan-note">📷 用相機掃 QR 直接登入（備援護照碼在下方）</div>
-      <div class="slip-code-box">${escapeHtml(item.passport)}</div>
-      <div class="slip-url">登入網址：${escapeHtml(academyUrl)}</div>
+      <div class="slip-qr-wrap">${qrSvg}</div>
+      <div class="slip-code-backup">備援碼 ${escapeHtml(item.passport)}</div>
       <p class="slip-warn">${SLIP_WARNING_TEXT}</p>
     </article>
   `;
@@ -341,6 +345,7 @@ if (typeof document !== 'undefined') {
 
   const modalPassportResult = document.getElementById('modal-passport-result');
   const resultStudentTitle = document.getElementById('result-student-title');
+  const resultQrBox = document.getElementById('result-qr-box');
   const resultPassportCode = document.getElementById('result-passport-code');
   const btnResultCopy = document.getElementById('btn-result-copy');
   const btnResultPrint = document.getElementById('btn-result-print');
@@ -362,12 +367,12 @@ if (typeof document !== 'undefined') {
   let pendingDeleteRow = null;
   let toastTimer = null;
 
-  const academyUrl = (() => {
+  const academyBaseUrl = (() => {
     try {
-      const u = new URL('./index.html', window.location.href);
-      return `${u.host}${u.pathname.replace(/index\.html$/, '')}`;
+      const u = new URL('./', window.location.href);
+      return `${u.origin}${u.pathname}`;
     } catch (_) {
-      return 'jeatpei.github.io/pe-magic-academy/';
+      return DEFAULT_ACADEMY_BASE_URL;
     }
   })();
 
@@ -415,6 +420,7 @@ if (typeof document !== 'undefined') {
     printDeckPanel.hidden = true;
     batchFeedbackEl.hidden = true;
     printSheetEl.innerHTML = '';
+    if (resultQrBox) resultQrBox.innerHTML = '';
     if (message) {
       loginErrorEl.textContent = message;
       loginErrorEl.hidden = false;
@@ -428,11 +434,11 @@ if (typeof document !== 'undefined') {
     }
     printSheetEl.innerHTML = `
       <div class="print-header-note">
-        <strong>🏫 星穹魔法學院・班級 QR 貼紙（班級：${escapeHtml(classCode)}・共 ${items.length} 張）</strong><br />
-        🔒 老師保管提醒：QR 貼紙就是鑰匙，請當個資保管，發完多餘的請銷毀；不要把全班貼紙照片傳到群組。
+        <strong>🏫 星穹魔法學院・聯絡簿 QR 登入貼紙（班級：${escapeHtml(classCode)}・共 ${items.length} 張・A4 3×4 版面）</strong>
+        — 🔒 老師保管提醒：貼紙當個資保管，發完多餘銷毀；切勿將全班貼紙拍照傳群組或公開相簿。
       </div>
       <div class="print-slips-grid">
-        ${items.map((item) => renderSlipCardHtml(classCode, item, academyUrl)).join('')}
+        ${items.map((item) => renderSlipCardHtml(classCode, item, academyBaseUrl)).join('')}
       </div>
     `;
   }
@@ -547,7 +553,7 @@ if (typeof document !== 'undefined') {
             <td title="${escapeHtml(seen.title)}">${escapeHtml(seen.label)}</td>
             <td class="col-actions">
               <div class="row-actions">
-                <button class="btn btn-outline btn-sm" type="button" data-action="reset" data-seat="${escapeHtml(row.seatNo)}">🖨️ 重印 QR</button>
+                <button class="btn btn-outline btn-sm" type="button" data-action="reset" data-seat="${escapeHtml(row.seatNo)}">🔑 重設護照碼</button>
                 ${
                   row.isTeacher
                     ? '<span class="teacher-tag">不可刪除</span>'
@@ -707,9 +713,9 @@ if (typeof document !== 'undefined') {
       if (created.length > 0) {
         currentBatchCreated = created;
         batchPreviewGrid.innerHTML = created
-          .map((item) => renderSlipCardHtml(currentSession.classCode, item, academyUrl))
+          .map((item) => renderSlipCardHtml(currentSession.classCode, item, academyBaseUrl))
           .join('');
-        btnPrintBatch.textContent = `🖨️ 立即列印 A4 QR 貼紙（共 ${created.length} 張）`;
+        btnPrintBatch.textContent = `🖨️ 立即列印 A4 QR 貼紙（共 ${created.length} 張，每頁 12 張）`;
         printDeckPanel.hidden = false;
         renderPrintSheet(currentSession.classCode, created);
       } else {
@@ -731,15 +737,15 @@ if (typeof document !== 'undefined') {
   btnCopyBatch.addEventListener('click', async () => {
     if (!currentSession || currentBatchCreated.length === 0) return;
     const lines = [
-      `星穹魔法學院・班級護照清單（班級：${currentSession.classCode}）`,
-      `登入網址：https://${academyUrl}`,
-      '※ 紙條請個別發給學生貼在聯絡簿，切勿整份轉傳群組！',
+      `星穹魔法學院・班級護照備援清單（班級：${currentSession.classCode}）`,
+      `登入網址：${academyBaseUrl}`,
+      '※ 貼紙與護照碼等同密碼，請個別發給學生貼在聯絡簿，切勿整份轉傳群組或存進公開相簿！',
       '---',
       ...currentBatchCreated.map((c) => `${c.seatNo}號（${c.nickname || `${c.seatNo}號勇者`}）：${c.passport}`)
     ].join('\n');
     try {
       await navigator.clipboard.writeText(lines);
-      showToast('📋 已複製護照清單（請妥善保管，勿傳群組）');
+      showToast('📋 已複製護照備援清單（請妥善保管，勿傳群組）');
     } catch (_) {
       showToast('⚠️ 瀏覽器不允許自動複製，請直接按列印按鈕');
     }
@@ -750,7 +756,7 @@ if (typeof document !== 'undefined') {
     batchPreviewGrid.innerHTML = '';
     printDeckPanel.hidden = true;
     printSheetEl.innerHTML = '';
-    showToast('✅ 已清除畫面上的明碼 QR 貼紙');
+    showToast('✅ 已清除畫面上的明碼與 QR 貼紙');
   });
 
   // --- Roster Search & Row Actions ---
@@ -765,7 +771,7 @@ if (typeof document !== 'undefined') {
 
     if (btn.dataset.action === 'reset') {
       pendingResetRow = row;
-      resetConfirmDesc.textContent = `對象：${currentSession.classCode} 班 ${row.seatNo} 號（${row.nickname || `${row.seatNo}號勇者`}）。重印 QR 會重設護照碼：舊貼紙立刻失效，印出新貼紙給孩子。`;
+      resetConfirmDesc.textContent = `對象：${currentSession.classCode} 班 ${row.seatNo} 號（${row.nickname || `${row.seatNo}號勇者`}）`;
       modalResetConfirm.hidden = false;
     } else if (btn.dataset.action === 'delete' && !row.isTeacher) {
       pendingDeleteRow = row;
@@ -807,15 +813,10 @@ if (typeof document !== 'undefined') {
       modalResetConfirm.hidden = true;
       pendingResetRow = null;
 
+      const qrUrl = buildQrLoginUrl(currentSession.classCode, lastResetResult, academyBaseUrl);
       resultStudentTitle.textContent = `${currentSession.classCode}・${lastResetResult.seatNo} 號（${lastResetResult.nickname}）`;
+      if (resultQrBox) resultQrBox.innerHTML = generateQrSvg(qrUrl, { errorCorrection: 'M', quietZone: 4 });
       resultPassportCode.textContent = lastResetResult.passport;
-      const resultQrEl = document.getElementById('result-qr');
-      if (resultQrEl) {
-        resultQrEl.innerHTML = renderQrSvg(
-          lastResetResult.qrLoginUrl ||
-            buildQrLoginUrl(`https://${academyUrl}`, currentSession.classCode, lastResetResult.seatNo, lastResetResult.passport)
-        );
-      }
       modalPassportResult.hidden = false;
     } finally {
       btnResetConfirm.disabled = false;
@@ -842,8 +843,7 @@ if (typeof document !== 'undefined') {
   btnResultClose.addEventListener('click', () => {
     lastResetResult = null;
     resultPassportCode.textContent = '000000';
-    const resultQrEl = document.getElementById('result-qr');
-    if (resultQrEl) resultQrEl.innerHTML = '';
+    if (resultQrBox) resultQrBox.innerHTML = '';
     modalPassportResult.hidden = true;
     if (currentBatchCreated.length > 0 && currentSession) {
       renderPrintSheet(currentSession.classCode, currentBatchCreated);

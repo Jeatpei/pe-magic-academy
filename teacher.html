@@ -144,12 +144,12 @@
         </div>
       </section>
 
-      <!-- Section 3.2 & 3.3: Batch Account Creation + A4 Printable Passport Slips -->
+      <!-- Section 3.2 & QR §2: Batch Account Creation + A4 3x4 Printable QR Stickers -->
       <section class="card section-card">
         <div class="section-head">
           <div>
-            <h2>🖨️ 批次建帳＋A4 QR 貼紙（開學前最省時間）</h2>
-            <p class="section-desc">輸入座號範圍一鍵建帳，既有座號會自動跳過不覆蓋；建完直接列印 QR 貼紙剪下貼聯絡簿，孩子掃碼直接登入，全班 3 分鐘開玩、不用管帳密。</p>
+            <h2>🖨️ 批次建帳＋A4 聯絡簿 QR 貼紙（每頁 12 張）</h2>
+            <p class="section-desc">輸入座號範圍一鍵建帳，既有座號會自動跳過不覆蓋；建完直接列印 3×4 虛線裁切 QR 貼紙，孩子掃碼免打字 3 分鐘全班登入。</p>
           </div>
         </div>
 
@@ -169,19 +169,19 @@
         </form>
 
         <div class="alert alert-info" style="margin-top:12px">
-          <strong>🔒 QR 貼紙保管提醒：</strong>貼紙就是鑰匙，請當個資保管，發完多餘的請銷毀；<strong>不要把全班貼紙照片傳到群組</strong>。護照碼明碼只在建帳或重設當下出現一次，關閉後無法查回；遺失或外流請在名單按「重印 QR」重設，舊貼紙立刻失效。
+          <strong>🔒 貼紙保管提醒：</strong>QR 貼紙等同密碼，請比照個資保管，發完多餘的請銷毀；<strong>不要把全班貼紙照片傳到群組，也不要存進公開雲端相簿</strong>。已跳過的既有座號不會產生貼紙，如需補印請在下方名單按「重設護照碼」。
         </div>
 
         <div id="batch-feedback" class="batch-feedback" hidden></div>
 
-        <!-- One-time Printable Deck Preview -->
+        <!-- One-time Printable QR Sticker Deck Preview -->
         <div id="print-deck-panel" class="print-deck-panel" hidden>
           <div class="alert alert-danger">
-            <strong>⚠️ 護照碼明碼只在此畫面出現一次！</strong> 關閉或重新整理頁面後再也查不回來（只能改用「重設護照碼」）。請務必現在立刻印好！
+            <strong>⚠️ QR 與護照碼明碼只在此畫面出現一次！</strong> 關閉或重新整理頁面後再也查不回來（只能改用「重設護照碼」換新 QR）。請務必現在立刻印好，印完按「清除畫面明碼」！
           </div>
           <div class="print-deck-actions">
-            <button id="btn-print-batch" class="btn btn-primary" type="button">🖨️ 立即列印 A4 QR 貼紙</button>
-            <button id="btn-copy-batch" class="btn btn-outline" type="button">📋 複製純文字清單</button>
+            <button id="btn-print-batch" class="btn btn-primary" type="button">🖨️ 立即列印 A4 QR 貼紙（每頁 12 張）</button>
+            <button id="btn-copy-batch" class="btn btn-outline" type="button">📋 複製純文字備份清單</button>
             <button id="btn-close-batch" class="btn btn-ghost" type="button">✅ 我印好了，清除畫面明碼</button>
           </div>
           <div id="batch-preview-grid" class="slip-preview-grid"></div>
@@ -193,7 +193,7 @@
         <div class="section-head">
           <div>
             <h2>👥 班級名單與護照管理</h2>
-            <p class="section-desc">小朋友弄丟聯絡簿時可「重印 QR」（重設護照碼並印新貼紙，星幣、神獸、等級全保留，舊貼紙立刻失效）；重複亂建的空帳號可安全刪除。</p>
+            <p class="section-desc">貼紙遺失或被拍到時可「一鍵重設護照碼」發新 QR（星幣、神獸、等級全保留，舊 QR 立刻失效）；重複亂建的空帳號可安全刪除。</p>
           </div>
           <div class="roster-tools">
             <input id="roster-search" class="search-input" type="search" placeholder="搜尋座號或暱稱…" aria-label="搜尋座號或暱稱" />
@@ -228,33 +228,33 @@
   <!-- Modal 1: Confirm Reset Passport -->
   <div id="modal-reset-confirm" class="modal-backdrop" hidden>
     <div class="modal-card">
-      <h3>🔑 確定要重設護照碼嗎？</h3>
+      <h3>🔑 確定要重設護照碼與 QR 貼紙嗎？</h3>
       <p id="reset-confirm-desc" class="modal-desc"></p>
       <div class="alert alert-warn">
-        <strong>注意：</strong>按下確認後，<strong>舊護照碼與舊裝置的登入會立刻失效</strong>；但該生的星幣、神獸、等級與錯題本會<strong>完全保留</strong>。
+        <strong>注意：</strong>按下確認後，<strong>舊護照碼、舊 QR 貼紙與舊裝置登入將立刻失效</strong>；但該生的星幣、神獸、等級與錯題本會<strong>完全保留</strong>。
       </div>
       <div class="modal-actions">
         <button id="btn-reset-cancel" class="btn btn-ghost" type="button">取消</button>
-        <button id="btn-reset-confirm" class="btn btn-primary" type="button">🔑 確認重發新 6 碼護照</button>
+        <button id="btn-reset-confirm" class="btn btn-primary" type="button">🔑 確認重發新護照與 QR</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 2: Big One-Time Passport Reveal (after Reset) -->
+  <!-- Modal 2: Big One-Time Passport + QR Reveal (after Reset) -->
   <div id="modal-passport-result" class="modal-backdrop" hidden>
     <div class="modal-card modal-center">
-      <span class="pill pill-accent">🔑 新護照碼已生效（舊碼已作廢）</span>
-      <h3 id="result-student-title" style="margin:10px 0 4px">—</h3>
+      <span class="pill pill-accent">🔑 新 QR 與護照碼已生效（舊 QR 已作廢）</span>
+      <h3 id="result-student-title" style="margin:6px 0 0">—</h3>
+      <div id="result-qr-box" class="result-qr-box"></div>
       <div id="result-passport-code" class="passport-giant">000000</div>
-      <div id="result-qr" class="result-qr" aria-label="新 QR 貼紙"></div>
       <div class="alert alert-danger" style="text-align:left">
-        <strong>⚠️ 只顯示這一次！</strong> 關閉視窗後系統不會留存明碼。請直接抄給孩子，或按下方按鈕印出單張 QR 貼紙貼在聯絡簿（舊貼紙已失效）。
+        <strong>⚠️ 只顯示這一次！</strong> 關閉視窗後系統不會留存明碼與 QR。請現在列印貼紙貼在聯絡簿，或直接抄下 6 碼備援。
       </div>
-      <p class="slip-custody-quote">護照紙條就是鑰匙：請貼在聯絡簿裡，不要借給同學、不要拍照傳給別人。弄丟了找老師重發，舊紙條就作廢。</p>
+      <p class="slip-custody-quote">QR 貼紙就是鑰匙：貼在聯絡簿裡，不要借給同學、不要拍照傳給別人。弄丟了找老師換新的，舊貼紙就作廢。</p>
       <div class="modal-actions modal-actions-center">
         <button id="btn-result-copy" class="btn btn-outline" type="button">📋 複製護照碼</button>
-        <button id="btn-result-print" class="btn btn-primary" type="button">🖨️ 列印這張 QR 貼紙</button>
-        <button id="btn-result-close" class="btn btn-ghost" type="button">✅ 我記好了，關閉</button>
+        <button id="btn-result-print" class="btn btn-primary" type="button">🖨️ 列印新 QR 貼紙</button>
+        <button id="btn-result-close" class="btn btn-ghost" type="button">✅ 我印好了，清除並關閉</button>
       </div>
     </div>
   </div>
@@ -281,7 +281,6 @@
   <!-- Dedicated A4 Print Container (ONLY visible in @media print) -->
   <section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
 
-  <script src="./vendor/qrcode.js"></script>
   <script type="module" src="./js/teacher.js"></script>
 </body>
 </html>

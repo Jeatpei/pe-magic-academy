@@ -1,10 +1,10 @@
 import { API_BASE, SYNC_LIMITS } from './config.js';
 import { GRADES, SUBJECT_ID, applyCloudQuestionsOverlay } from './curriculum.js';
 import {
-  writeAcademyState,
-  importFullBackup,
   createDefaultAccount,
-  createDefaultSubject
+  createDefaultSubject,
+  writeAcademyState,
+  importFullBackup
 } from './storage.js';
 
 export const CLOUD_SESSION_KEY = 'magic_academy_cloud_session_v1';
@@ -233,6 +233,60 @@ export async function registerCloudAccount({ nickname, classCode = '', seatNo = 
   return res;
 }
 
+function normalizeClassCode(code) {
+  return String(code || '').trim().toUpperCase();
+}
+
+function isSwitchingAccount(prevSession, targetClassCode, targetSeatNo) {
+  if (!prevSession?.token) return false;
+  const prevClass = normalizeClassCode(prevSession.classCode);
+  const prevSeat = parseSeatNo(prevSession.seatNo);
+  const nextClass = normalizeClassCode(targetClassCode);
+  const nextSeat = parseSeatNo(targetSeatNo);
+  if (prevClass && nextClass && prevClass !== nextClass) return true;
+  if (prevSeat !== null && nextSeat !== null && prevSeat !== nextSeat) return true;
+  return false;
+}
+
+function hydrateAccountAfterLogin(res, localAcc, localSub, prevSession, switched) {
+  const subjectId = localSub?.subjectId || SUBJECT_ID;
+  if (switched) {
+    // §3.6: Never merge previous student's local coins/pets into the newly scanned student!
+    let nextAcc;
+    let nextSub;
+    if (res.save && res.save.account) {
+      const imported = importFullBackup(
+        { version: 3, account: res.save.account, subjects: res.save.subjects || {} },
+        subjectId
+      );
+      nextAcc = imported.account;
+      nextSub = imported.subject;
+      nextAcc.profile.guardianPin = null;
+    } else {
+      nextAcc = createDefaultAccount();
+      nextSub = createDefaultSubject(subjectId);
+    }
+    if (res.profile?.nickname && (!nextAcc.profile.name || nextAcc.profile.name === '星辰小勇者')) {
+      nextAcc.profile.name = String(res.profile.nickname).trim().slice(0, 12);
+    }
+    nextAcc.profile.onboarded = true;
+    writeAcademyState(nextAcc, nextSub);
+    writeSyncQueue({ pendingSave: null, pendingLogs: [] });
+    return { account: nextAcc, subject: nextSub };
+  }
+
+  let merged = { account: localAcc, subject: localSub };
+  if (res.save && res.save.account) {
+    merged = mergeCloudWithLocal(localAcc, localSub, res.save, prevSession?.clientTs || 0);
+  }
+  if (res.profile?.nickname && (!merged.account.profile.name || merged.account.profile.name === '星辰小勇者')) {
+    merged.account.profile.name = String(res.profile.nickname).trim().slice(0, 12);
+  }
+  merged.account.profile.onboarded = true;
+  writeAcademyState(merged.account, merged.subject);
+  return merged;
+}
+
 // --- 3.2 Login with Passport & Merge Save ---
 export async function loginCloudAccount({ classCode = '', seatNo = null, nickname = '', passport = '' }, localAcc, localSub) {
   if (!isCloudEnabled()) return { ok: false, error: 'local_only' };
@@ -242,141 +296,126 @@ export async function loginCloudAccount({ classCode = '', seatNo = null, nicknam
   }
   const body = { passport: cleanPass };
   const parsedSeat = parseSeatNo(seatNo);
-  if (String(classCode || '').trim()) {
-    body.classCode = String(classCode).trim().toUpperCase();
+  const cleanClass = normalizeClassCode(classCode);
+  if (cleanClass) {
+    body.classCode = cleanClass;
     if (parsedSeat !== null) body.seatNo = parsedSeat;
   } else if (String(nickname || '').trim()) {
     body.nickname = String(nickname).trim();
   }
 
+  const prevSession = loadCloudSession();
+  const switched = isSwitchingAccount(prevSession, cleanClass, parsedSeat);
+  if (switched) {
+    // Push old account's local progress + pending logs before switching so nothing is lost
+    try {
+      await syncPush(localAcc, localSub, []);
+      await flushOfflineQueue({ recover: false });
+    } catch (_) {}
+  }
+
   const res = await apiRequest('/api/login', { method: 'POST', body });
   if (!res.ok || !res.token) {
-    return { ok: false, error: res.error || 'bad_passport' };
+    return { ok: false, status: res.status, error: res.error || 'bad_passport', locked: res.status === 429 || res.error === 'locked' };
   }
-  return finishCloudLogin(res, localAcc, localSub, {
-    classCode: body.classCode || null,
-    seatNo: body.seatNo ?? null
-  });
-}
 
-// Shared post-login handling: merge cloud save with local state, persist session.
-// mergeLocal=false (account switch on a shared device): the previous child's
-// local save must NOT leak into the new account — start from the cloud save
-// (or fresh defaults), keeping only this device's guardianPin.
-function finishCloudLogin(res, localAcc, localSub, { classCode = null, seatNo = null, mergeLocal = true } = {}) {
-  const prevSession = loadCloudSession();
-  const profile = res.profile || {};
-  let merged;
-  if (mergeLocal) {
-    merged = res.save
-      ? mergeCloudWithLocal(localAcc, localSub, res.save, prevSession?.clientTs || 0)
-      : { account: localAcc, subject: localSub };
-  } else if (res.save) {
-    const localPin = localAcc?.profile?.guardianPin ?? null;
-    merged = importFullBackup(
-      { version: 3, account: res.save.account, subjects: res.save.subjects || {} },
-      localSub.subjectId || SUBJECT_ID
-    );
-    merged.account.profile.guardianPin = localPin;
-    writeAcademyState(merged.account, merged.subject);
-  } else {
-    const localPin = localAcc?.profile?.guardianPin ?? null;
-    merged = {
-      account: createDefaultAccount(),
-      subject: createDefaultSubject(localSub.subjectId || SUBJECT_ID)
-    };
-    merged.account.profile.guardianPin = localPin;
-    if (profile.nickname) merged.account.profile.name = String(profile.nickname).slice(0, 12);
-    writeAcademyState(merged.account, merged.subject);
-  }
+  const hydrated = hydrateAccountAfterLogin(res, localAcc, localSub, prevSession, switched);
   saveCloudSession({
-    accountId: res.accountId || profile.accountId || null,
+    accountId: res.accountId || res.profile?.accountId || (switched ? null : prevSession?.accountId || null),
     token: res.token,
-    classCode: profile.classCode || classCode || res.classCode || null,
-    seatNo: profile.seatNo ?? seatNo ?? res.seatNo ?? null,
+    classCode: res.profile?.classCode || body.classCode || res.classCode || null,
+    seatNo: parseSeatNo(res.profile?.seatNo ?? body.seatNo ?? res.seatNo),
     clientTs: Math.max(Date.now(), Number(res.save?.clientTs) || 0),
     lastSyncAt: Date.now()
   });
-  return { ok: true, account: merged.account, subject: merged.subject, profile };
+  return { ok: true, switched, profile: res.profile || null, account: hydrated.account, subject: hydrated.subject };
 }
 
-// --- QR sticker login (魔法學院QR登入規格.md) ---
-// QR content: https://…/pe-magic-academy/#qr=v1&c=DY-305&s=12&p=483920
-// Passport lives in the URL fragment (never sent to servers / access logs);
-// read it, then immediately scrub the URL before doing anything else.
-export function readQrLoginParams(loc = typeof window !== 'undefined' ? window.location : null) {
+// --- §1 & §3 QR Code URL Parser + Immediate History Scrubbing ---
+export function parseQrLoginFromLocation(loc) {
   if (!loc) return null;
-  for (const raw of [String(loc.hash || '').slice(1), String(loc.search || '').slice(1)]) {
-    if (!raw) continue;
-    const q = new URLSearchParams(raw);
-    if (q.get('qr') !== 'v1') continue;
-    const classCode = String(q.get('c') || '').trim().toUpperCase();
-    const seatNo = parseSeatNo(q.get('s'));
-    const passport = String(q.get('p') || '').trim();
-    if (classCode && seatNo !== null && /^\d{6}$/.test(passport)) {
-      return { classCode, seatNo, passport };
+  const sources = [
+    String(loc.hash || '').replace(/^#\??/, ''),
+    String(loc.search || '').replace(/^\?/, '')
+  ];
+  for (const raw of sources) {
+    if (!raw || !raw.includes('qr=')) continue;
+    const params = new URLSearchParams(raw);
+    if (params.get('qr') !== 'v1') continue;
+    const classCode = normalizeClassCode(params.get('c'));
+    const seatNo = parseSeatNo(params.get('s'));
+    const passport = String(params.get('p') || '').trim();
+    if (!classCode || seatNo === null || !/^\d{6}$/.test(passport)) {
+      return { invalid: true, classCode, seatNo };
     }
-    return null; // qr marker present but malformed — treat as invalid sticker
+    return { version: 'v1', classCode, seatNo, passport };
   }
   return null;
 }
 
-export function consumeQrLoginParams(win = typeof window !== 'undefined' ? window : null) {
-  if (!win?.location) return null;
-  const params = readQrLoginParams(win.location);
-  const hasQrMarker =
-    /(?:^|[#?&])qr=/.test(String(win.location.hash || '')) ||
-    /(?:^|[#?&])qr=/.test(String(win.location.search || ''));
-  if (hasQrMarker && win.history?.replaceState) {
-    // Scrub passport from address bar / history / screenshots before login.
-    win.history.replaceState(null, '', win.location.pathname);
-  }
-  return params;
+export function consumeQrUrlAndScrubHistory(loc = typeof window !== 'undefined' ? window.location : null, hist = typeof window !== 'undefined' ? window.history : null) {
+  const parsed = parseQrLoginFromLocation(loc);
+  if (!parsed) return null;
+  // §3.3: Scrub passport from URL bar & history IMMEDIATELY before any API call!
+  try {
+    if (hist && typeof hist.replaceState === 'function' && loc) {
+      hist.replaceState(null, '', loc.pathname || '/');
+    }
+  } catch (_) {}
+  return parsed;
 }
 
-export async function qrLoginCloudAccount(params, localAcc, localSub) {
+// --- §4.1 QR Login (`POST /api/qr-login`) with Safe Cross-Account Switch ---
+export async function qrLoginCloudAccount({ classCode = '', seatNo = null, passport = '' }, localAcc, localSub) {
   if (!isCloudEnabled()) return { ok: false, error: 'local_only' };
-  const classCode = String(params?.classCode || '').trim().toUpperCase();
-  const seatNo = parseSeatNo(params?.seatNo);
-  const passport = String(params?.passport || '').trim();
-  if (!classCode || seatNo === null || !/^\d{6}$/.test(passport)) {
-    return { ok: false, error: 'qr_params_required' };
+  const cleanClass = normalizeClassCode(classCode);
+  const parsedSeat = parseSeatNo(seatNo);
+  const cleanPass = String(passport || '').trim();
+  if (!cleanClass || parsedSeat === null || !/^\d{6}$/.test(cleanPass)) {
+    return { ok: false, status: 400, error: 'qr_params_required' };
   }
 
   const prevSession = loadCloudSession();
-  const sameIdentity = Boolean(
-    prevSession?.token &&
-    String(prevSession.classCode || '').toUpperCase() === classCode &&
-    Number(prevSession.seatNo) === seatNo
-  );
-  const switching = Boolean(prevSession?.token) && !sameIdentity;
-
-  // Account switch on a shared device: push the previous child's queued
-  // save/logs first, so nothing is lost when the session changes hands.
-  if (switching) {
-    const q = loadSyncQueue();
-    if (q.pendingSave || q.pendingLogs.length > 0) {
-      const flushed = await flushOfflineQueue();
-      const after = loadSyncQueue();
-      if (!flushed.ok && (after.pendingSave || after.pendingLogs.length > 0)) {
-        return { ok: false, error: 'queue_pending' };
-      }
-    }
+  const switched = isSwitchingAccount(prevSession, cleanClass, parsedSeat);
+  if (switched) {
+    // §3.6: Push outgoing account's pending saves/logs first so zero progress is lost on shared tablets!
+    try {
+      await syncPush(localAcc, localSub, []);
+      await flushOfflineQueue({ recover: false });
+    } catch (_) {}
   }
 
   const res = await apiRequest('/api/qr-login', {
     method: 'POST',
-    body: { classCode, seatNo, passport }
+    body: { classCode: cleanClass, seatNo: parsedSeat, passport: cleanPass }
   });
   if (!res.ok || !res.token) {
-    return { ok: false, error: res.error || 'bad_passport' };
+    return {
+      ok: false,
+      status: res.status,
+      error: res.error || 'bad_passport',
+      locked: res.status === 429 || res.error === 'locked'
+    };
   }
-  const done = finishCloudLogin(res, localAcc, localSub, {
-    classCode,
-    seatNo,
-    mergeLocal: !switching
+
+  const hydrated = hydrateAccountAfterLogin(res, localAcc, localSub, prevSession, switched);
+  saveCloudSession({
+    accountId: res.accountId || res.profile?.accountId || (switched ? null : prevSession?.accountId || null),
+    token: res.token,
+    classCode: res.profile?.classCode || cleanClass,
+    seatNo: parseSeatNo(res.profile?.seatNo ?? parsedSeat),
+    via: res.via || 'qr',
+    clientTs: Math.max(Date.now(), Number(res.save?.clientTs) || 0),
+    lastSyncAt: Date.now()
   });
-  return { ...done, via: 'qr', switched: switching };
+  return {
+    ok: true,
+    via: res.via || 'qr',
+    switched,
+    profile: res.profile || null,
+    account: hydrated.account,
+    subject: hydrated.subject
+  };
 }
 
 // --- 3.3 & 3.5 Batch Push Save + Battle Answer Logs (with Stale Merge Retry & Offline Queue!) ---

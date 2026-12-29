@@ -47,7 +47,7 @@ import {
   loadCloudSession,
   registerCloudAccount,
   loginCloudAccount,
-  consumeQrLoginParams,
+  consumeQrUrlAndScrubHistory,
   qrLoginCloudAccount,
   syncPush,
   flushOfflineQueue,
@@ -55,10 +55,6 @@ import {
   syncQuestionsForGrade,
   getSyncStatusSummary
 } from './sync.js';
-
-// QR sticker login: read fragment + scrub URL before anything else can
-// capture the passport (address bar, history, screenshots).
-const qrLoginParams = consumeQrLoginParams();
 
 let { account, subject } = loadAcademyState(SUBJECT_ID);
 audio.setMuted(account.settings.muted);
@@ -1410,53 +1406,84 @@ window.__PE_ACADEMY__ = {
   openMagicBook
 };
 
-// Boot
-scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
-if (!account.profile.onboarded) {
-  renderOnboarding();
-  onboardingOverlay.hidden = false;
-} else {
+// §3: QR Code Scan Auto-Login (scrubs URL immediately before network call!)
+async function handleIncomingQrLogin() {
+  const qr = consumeQrUrlAndScrubHistory();
+  if (!qr) return false;
+
+  const openQrFallback = (msg) => {
+    closeSheet();
+    draftGrade = account.profile.grade;
+    draftGender = account.profile.gender || 'boy';
+    draftClass = account.profile.heroClass;
+    renderOnboarding();
+    onboardingOverlay.hidden = false;
+    if (passportLoginBox) {
+      passportLoginBox.hidden = false;
+      if (loginClassCodeInput && qr.classCode) loginClassCodeInput.value = qr.classCode;
+      if (loginSeatNoInput && qr.seatNo !== null && qr.seatNo !== undefined) loginSeatNoInput.value = String(qr.seatNo);
+    }
+    showOnboardingError(msg);
+  };
+
+  if (qr.invalid) {
+    openQrFallback('🔑 這張 QR 已經失效了，請找老師換一張新的');
+    return true;
+  }
+
+  const res = await qrLoginCloudAccount(qr, account, subject);
+  if (!res.ok) {
+    const msg = res.locked
+      ? '⏳ 這張 QR 嘗試次數太多，先休息 15 分鐘，或請找老師換一張新的'
+      : '🔑 這張 QR 已經失效了，請找老師換一張新的';
+    openQrFallback(msg);
+    return true;
+  }
+
+  account = res.account;
+  subject = res.subject;
+  draftGrade = account.profile.grade;
+  draftGender = account.profile.gender || 'boy';
+  draftClass = account.profile.heroClass;
+  closeSheet();
+  onboardingOverlay.hidden = true;
+  passportRevealOverlay.hidden = true;
+  if (passportLoginBox) passportLoginBox.hidden = true;
+  if (obCloudErrorEl) obCloudErrorEl.hidden = true;
+  audio.hatch();
+  scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
   enterVillageMode();
+  syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
+  showToast(
+    res.switched
+      ? `📱 已切換並登入 ${account.profile.name} 的勇者帳號！`
+      : `📱 掃碼登入成功！歡迎 ${account.profile.name} 回到星穹魔法學院！`
+  );
+  return true;
 }
 
-// Sync Trigger #1 (Boot silent sync when API_BASE is configured — zero impact in pure-local mode!)
-if (qrLoginParams && isCloudEnabled()) {
-  // Scanned a QR sticker: log in (account switch pushes the previous
-  // child's queued save first, inside qrLoginCloudAccount), merge the
-  // cloud save, and drop straight into the village. Failure keeps the
-  // normal local boot — no scary error modal for kids.
-  showToast('📷 正在用 QR 貼紙登入…');
-  qrLoginCloudAccount(qrLoginParams, account, subject).then((res) => {
-    if (!res.ok) {
-      audio.wrong();
-      showToast(
-        res.error === 'locked'
-          ? '🔒 試太多次了，先休息一下，或找老師幫忙。'
-          : res.error === 'queue_pending'
-            ? '☁️ 上一位勇者的紀錄還沒同步完，連上網路再掃一次喔！'
-            : '🔒 這張 QR 已經失效了，請找老師換一張新的。'
-      );
-      flushOfflineQueue().catch(() => {});
-      return;
+window.addEventListener('hashchange', () => {
+  handleIncomingQrLogin().catch(() => {});
+});
+
+// Boot
+scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
+(async () => {
+  const handledQr = await handleIncomingQrLogin().catch(() => false);
+  if (!handledQr) {
+    if (!account.profile.onboarded) {
+      renderOnboarding();
+      onboardingOverlay.hidden = false;
+    } else {
+      enterVillageMode();
     }
-    account = res.account;
-    subject = res.subject;
-    account.profile.onboarded = true;
-    writeAcademyState(account, subject);
-    onboardingOverlay.hidden = true;
-    passportLoginBox.hidden = true;
-    audio.hatch();
-    scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
-    enterVillageMode();
-    syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
-    showToast(`☁️ 歡迎回來，${account.profile.name}！已同步神獸、星幣與學習紀錄！`);
-  }).catch(() => {
-    showToast('☁️ 現在連不上學院，先用本機模式玩，網路好了再掃一次。');
-  });
-} else if (isCloudEnabled()) {
-  flushOfflineQueue().catch(() => {});
-  syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
-}
+    // Sync Trigger #1 (Boot silent sync when API_BASE is configured — zero impact in pure-local mode!)
+    if (isCloudEnabled()) {
+      flushOfflineQueue().catch(() => {});
+      syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
+    }
+  }
+})();
 
 let lastTs = performance.now();
 function loop(ts) {

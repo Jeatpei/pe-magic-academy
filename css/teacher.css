@@ -463,91 +463,87 @@ html, body {
 }
 .slip-preview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 12px;
 }
 
-/* Shared Slip Card Styling (Screen Preview + A4 Print) */
+/* Shared QR Sticker Card Styling (Screen Preview + A4 3x4 Print) */
 .passport-slip {
   background: #ffffff;
   border: 1.5px dashed #475569;
   border-radius: 10px;
-  padding: 12px 14px;
+  padding: 10px 10px 8px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  position: relative;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
 }
 .slip-head {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: #312e81;
   border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 5px;
+  padding-bottom: 4px;
 }
-.slip-meta {
+.slip-seat-row {
+  width: 100%;
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.88rem;
+  justify-content: center;
+  gap: 6px;
 }
-.slip-meta strong { font-size: 1rem; color: #0f172a; }
-.slip-code-box {
-  text-align: center;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 1.85rem;
+.slip-seat-big {
+  font-size: 1.25rem;
   font-weight: 900;
-  letter-spacing: 0.24em;
-  padding: 8px 6px;
-  background: #f8fafc;
-  border: 2px solid #0f172a;
-  border-radius: 8px;
   color: #0f172a;
 }
-.slip-qr {
+.slip-nick {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #334155;
+}
+.slip-qr-wrap {
+  width: 120px;
+  height: 120px;
+  background: #ffffff;
+  padding: 2px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 4px 0 0;
 }
-.slip-qr svg {
-  width: 32mm;
-  height: 32mm;
-  max-width: 70%;
+.slip-qr-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
-.slip-scan-note {
-  text-align: center;
-  font-size: 0.8rem;
+.slip-code-backup {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.84rem;
   font-weight: 800;
-  color: #312e81;
-}
-.result-qr {
-  display: flex;
-  justify-content: center;
-  margin: 10px auto 4px;
-}
-.result-qr svg {
-  width: 180px;
-  height: 180px;
-}
-.slip-url {
-  font-size: 0.72rem;
-  color: #475569;
-  text-align: center;
-  font-family: ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  color: #0f172a;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 3px 8px;
 }
 .slip-warn {
-  margin: 2px 0 0;
-  font-size: 0.72rem;
+  margin: 0;
+  font-size: 0.68rem;
   color: #334155;
-  line-height: 1.4;
+  line-height: 1.35;
+  text-align: left;
   background: #fffbeb;
   border: 1px solid #fde68a;
   border-radius: 6px;
-  padding: 5px 7px;
+  padding: 4px 6px;
 }
 
 /* Roster Table */
@@ -641,38 +637,58 @@ html, body {
 .modal-card {
   width: 100%;
   max-width: 460px;
+  max-height: 92vh;
+  overflow-y: auto;
   background: #ffffff;
   border-radius: 18px;
   padding: 22px;
   box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
-.modal-center { text-align: center; }
-.modal-card h3 { margin: 0; font-size: 1.1rem; }
+.modal-center { text-align: center; align-items: center; }
+.modal-card h3 { margin: 0; font-size: 1.08rem; }
 .modal-desc { margin: 0; font-size: 0.9rem; color: var(--muted); }
 .modal-actions {
+  width: 100%;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   flex-wrap: wrap;
 }
 .modal-actions-center { justify-content: center; }
+.result-qr-box {
+  width: 168px;
+  height: 168px;
+  padding: 4px;
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.result-qr-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 .passport-giant {
+  width: 100%;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 2.6rem;
+  font-size: 2rem;
   font-weight: 900;
-  letter-spacing: 0.25em;
+  letter-spacing: 0.24em;
   color: var(--primary-dark);
   background: #eef2ff;
-  border: 2.5px dashed var(--primary);
-  border-radius: 14px;
-  padding: 14px 10px;
+  border: 2px dashed var(--primary);
+  border-radius: 12px;
+  padding: 10px 8px;
 }
 .slip-custody-quote {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--muted);
   background: #f8fafc;
   padding: 8px 10px;
@@ -718,11 +734,11 @@ html, body {
   .roster-tools { width: 100%; }
 }
 
-/* Crisp A4 Print Layout (§3.2 & §3.3) */
+/* Crisp A4 Portrait 3x4 QR Sticker Print Layout (§2: 12/page, QR >= 28mm, ECC M, dashed cut lines) */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 10mm;
+    margin: 8mm;
   }
   html, body {
     background: #ffffff !important;
@@ -736,43 +752,61 @@ html, body {
     display: block !important;
   }
   .print-header-note {
-    font-size: 10pt;
-    border: 1px solid #000;
-    padding: 6px 10px;
-    margin-bottom: 8mm;
-    line-height: 1.4;
+    font-size: 8.5pt;
+    border: 0.8pt solid #000000;
+    padding: 4px 8px;
+    margin-bottom: 4mm;
+    line-height: 1.3;
   }
   .print-slips-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 5mm;
-  }
-  .slip-qr svg {
-    width: 30mm;
-    height: 30mm;
-  }
-  .slip-scan-note {
-    font-size: 8.5pt;
-    color: #000000;
+    gap: 3mm;
   }
   .passport-slip {
     break-inside: avoid;
     page-break-inside: avoid;
-    border: 1.2pt dashed #000000;
-    border-radius: 4px;
-    padding: 8px 10px;
+    border: 1pt dashed #000000;
+    border-radius: 3px;
+    padding: 3mm 2.5mm 2.5mm;
+    gap: 1.5mm;
+    min-height: 61mm;
     background: #ffffff !important;
   }
-  .slip-code-box {
+  .slip-head {
+    font-size: 7.5pt;
+    color: #000000;
+    border-bottom: 0.5pt solid #888888;
+    padding-bottom: 1mm;
+  }
+  .slip-seat-big {
+    font-size: 13pt;
+    color: #000000;
+  }
+  .slip-nick {
+    font-size: 8.5pt;
+    color: #000000;
+  }
+  .slip-qr-wrap {
+    width: 30mm;
+    height: 30mm;
+    padding: 0;
+    border: none;
     background: #ffffff !important;
-    border: 1.6pt solid #000000;
-    font-size: 20pt;
-    padding: 6px 4px;
+  }
+  .slip-code-backup {
+    font-size: 8.5pt;
+    padding: 1mm 2.5mm;
+    border: 0.75pt solid #000000;
+    background: #ffffff !important;
+    color: #000000;
   }
   .slip-warn {
     background: #ffffff !important;
-    border: 0.75pt solid #666666;
+    border: none;
     color: #000000;
-    font-size: 8pt;
+    font-size: 6.5pt;
+    line-height: 1.25;
+    padding: 0.5mm 0 0;
   }
 }
