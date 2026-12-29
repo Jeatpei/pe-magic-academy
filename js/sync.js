@@ -198,13 +198,21 @@ function recordFailure() {
   }
 }
 
+function parseSeatNo(val) {
+  if (val === null || val === undefined) return null;
+  const s = String(val).trim();
+  if (s === '') return null;
+  const n = Number(s);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
 // --- 3.1 Register Passport ---
 export async function registerCloudAccount({ nickname, classCode = '', seatNo = null }) {
   if (!isCloudEnabled()) return { ok: false, error: 'local_only' };
   const payload = {
     nickname: String(nickname || '星辰小勇者').trim().slice(0, 12),
     classCode: String(classCode || '').trim().toUpperCase() || null,
-    seatNo: seatNo ? Number(seatNo) : null
+    seatNo: parseSeatNo(seatNo)
   };
   const res = await apiRequest('/api/register', { method: 'POST', body: payload });
   if (res.ok && res.token && res.passport) {
@@ -228,16 +236,17 @@ export async function loginCloudAccount({ classCode = '', seatNo = null, nicknam
     return { ok: false, error: 'bad_passport' };
   }
   const body = { passport: cleanPass };
+  const parsedSeat = parseSeatNo(seatNo);
   if (String(classCode || '').trim()) {
     body.classCode = String(classCode).trim().toUpperCase();
-    if (seatNo !== null && seatNo !== '') body.seatNo = Number(seatNo);
+    if (parsedSeat !== null) body.seatNo = parsedSeat;
   } else if (String(nickname || '').trim()) {
     body.nickname = String(nickname).trim();
   }
 
   const res = await apiRequest('/api/login', { method: 'POST', body });
   if (!res.ok || !res.token) {
-    return { ok: false, error: 'bad_passport' };
+    return { ok: false, error: res.error || 'bad_passport' };
   }
 
   const prevSession = loadCloudSession();

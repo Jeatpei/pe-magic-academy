@@ -879,6 +879,17 @@ html, body {
   color: #bae6fd;
   opacity: 0.92;
 }
+.ob-cloud-error {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.22);
+  border: 1.5px solid rgba(252, 165, 165, 0.7);
+  color: #fecaca;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
 
 /* Mobile 390px polish — ZERO overlap, ZERO horizontal overflow! */
 @media (max-width: 720px) {

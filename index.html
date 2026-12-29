@@ -57,9 +57,11 @@
         <label class="step-label">5. 班級代碼與座號（選填，學校使用可同步給老師看統計）</label>
         <div class="cloud-row">
           <input id="ob-class-code" type="text" maxlength="12" placeholder="班級代碼（例：DY-305）" />
-          <input id="ob-seat-no" type="number" min="1" max="60" placeholder="座號" />
+          <input id="ob-seat-no" type="number" min="0" max="99" placeholder="座號" />
         </div>
       </div>
+
+      <div id="ob-cloud-error" class="ob-cloud-error" role="alert" hidden></div>
 
       <button id="btn-enter-academy" class="cta-btn" type="button">✨ 踏入華麗 3D 星穹魔法學院！</button>
 
@@ -69,7 +71,7 @@
         <div id="passport-login-box" class="passport-login-box" hidden>
           <div class="cloud-row">
             <input id="login-class-code" type="text" maxlength="12" placeholder="班級代碼（在家玩可留空）" />
-            <input id="login-seat-no" type="number" min="1" max="60" placeholder="座號" />
+            <input id="login-seat-no" type="number" min="0" max="99" placeholder="座號" />
           </div>
           <input id="login-nickname" type="text" maxlength="12" placeholder="或填遊戲暱稱（在家玩未填班級時使用）" />
           <input id="login-passport" type="password" inputmode="numeric" maxlength="6" placeholder="輸入 6 位數字勇者護照碼" />

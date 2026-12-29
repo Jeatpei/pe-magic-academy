@@ -70,6 +70,7 @@ const obNameInput = document.getElementById('ob-name');
 const obCloudClassStep = document.getElementById('ob-cloud-class-step');
 const obClassCodeInput = document.getElementById('ob-class-code');
 const obSeatNoInput = document.getElementById('ob-seat-no');
+const obCloudErrorEl = document.getElementById('ob-cloud-error');
 const obPassportLoginWrap = document.getElementById('ob-passport-login-wrap');
 const btnTogglePassportLogin = document.getElementById('btn-toggle-passport-login');
 const passportLoginBox = document.getElementById('passport-login-box');
@@ -306,7 +307,17 @@ function renderOnboarding() {
   const hasSession = Boolean(loadCloudSession()?.token);
   obCloudClassStep.hidden = !cloudReady || hasSession;
   obPassportLoginWrap.hidden = !cloudReady;
+  if (obCloudErrorEl) obCloudErrorEl.hidden = true;
   syncHeroPreview();
+}
+
+function showOnboardingError(msg) {
+  if (obCloudErrorEl) {
+    obCloudErrorEl.textContent = msg;
+    obCloudErrorEl.hidden = false;
+  }
+  showToast(msg);
+  audio.wrong();
 }
 
 function triggerCloudPush(logs = []) {
@@ -348,6 +359,7 @@ btnPassportLogin?.addEventListener('click', async () => {
   writeAcademyState(account, subject);
   onboardingOverlay.hidden = true;
   passportLoginBox.hidden = true;
+  if (obCloudErrorEl) obCloudErrorEl.hidden = true;
   loginPassportInput.value = '';
   audio.hatch();
   scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
@@ -365,30 +377,78 @@ btnPassportCopied?.addEventListener('click', () => {
 });
 
 btnEnterAcademy.addEventListener('click', async () => {
-  account.profile.grade = draftGrade;
-  account.profile.gender = draftGender;
-  account.profile.heroClass = draftClass;
-  account.profile.name = (obNameInput.value || '星辰小勇者').trim().slice(0, 12);
-  account.profile.onboarded = true;
-  writeAcademyState(account, subject);
-  onboardingOverlay.hidden = true;
-  audio.chime();
-  scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
-  syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
+  if (obCloudErrorEl) obCloudErrorEl.hidden = true;
+  const proposedName = (obNameInput.value || '星辰小勇者').trim().slice(0, 12);
+  const rawClassCode = (obClassCodeInput?.value || '').trim().toUpperCase();
+  const rawSeatStr = obSeatNoInput?.value ?? '';
 
-  // If Cloud API is configured & user doesn't have a passport session yet -> register & reveal 6-digit passport once!
+  // §5: If Cloud API is configured & user doesn't have a passport session yet -> register BEFORE entering!
+  // Rejections (reserved_nickname / reserved_seat / seat_taken) stay on Character Creator with clear guidance;
+  // network / offline errors gracefully degrade to Local-First so offline kids are never blocked.
   if (isCloudEnabled() && !loadCloudSession()?.token) {
-    const reg = await registerCloudAccount({
-      nickname: account.profile.name,
-      classCode: obClassCodeInput?.value || '',
-      seatNo: obSeatNoInput?.value || null
-    });
+    btnEnterAcademy.disabled = true;
+    let reg;
+    try {
+      reg = await registerCloudAccount({
+        nickname: proposedName,
+        classCode: rawClassCode,
+        seatNo: rawSeatStr
+      });
+    } finally {
+      btnEnterAcademy.disabled = false;
+    }
+
+    if (!reg.ok && !reg.retryable && !reg.networkOrDegraded) {
+      if (reg.error === 'reserved_nickname') {
+        showOnboardingError('🚫 這個名字是老師專用的，換一個吧！');
+        obNameInput?.focus();
+        return;
+      }
+      if (reg.error === 'reserved_seat') {
+        showOnboardingError('🚫 座號 0 是老師專用座號，請填自己的座號喔！');
+        obSeatNoInput?.focus();
+        return;
+      }
+      if (reg.error === 'seat_taken') {
+        showOnboardingError('🔑 這個座號已經註冊過了，用護照碼登入，或找老師！');
+        if (passportLoginBox) {
+          passportLoginBox.hidden = false;
+          if (loginClassCodeInput && rawClassCode) loginClassCodeInput.value = rawClassCode;
+          if (loginSeatNoInput && rawSeatStr !== '') loginSeatNoInput.value = rawSeatStr;
+          loginPassportInput?.focus();
+        }
+        return;
+      }
+    }
+
+    account.profile.grade = draftGrade;
+    account.profile.gender = draftGender;
+    account.profile.heroClass = draftClass;
+    account.profile.name = proposedName;
+    account.profile.onboarded = true;
+    writeAcademyState(account, subject);
+    onboardingOverlay.hidden = true;
+    audio.chime();
+    scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
+    syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
+
     if (reg.ok && reg.passport) {
       triggerCloudPush([]);
       passportCodeDisplay.textContent = reg.passport;
       passportRevealOverlay.hidden = false;
       return;
     }
+  } else {
+    account.profile.grade = draftGrade;
+    account.profile.gender = draftGender;
+    account.profile.heroClass = draftClass;
+    account.profile.name = proposedName;
+    account.profile.onboarded = true;
+    writeAcademyState(account, subject);
+    onboardingOverlay.hidden = true;
+    audio.chime();
+    scene3d.syncHeroAppearance(account.profile.heroClass, account.pets.activePetId, account.pets.eggEnergy, account.profile.gender);
+    syncQuestionsForGrade(SUBJECT_ID, account.profile.grade).catch(() => {});
   }
 
   enterVillageMode();

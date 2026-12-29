@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#312e81" />
+  <title>星穹魔法學院・老師班級管理台</title>
+  <link rel="icon" href="./assets/icon.jpg" />
+  <link rel="stylesheet" href="./css/teacher.css" />
+</head>
+<body>
+  <!-- Screen UI Wrapper (hidden automatically in @media print) -->
+  <div id="app-shell" class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <img src="./assets/icon.jpg" alt="星穹魔法學院" class="brand-icon" />
+        <div>
+          <h1>星穹魔法學院・老師管理台</h1>
+          <p class="brand-sub">實用輔助・零個資架構（只存班級代碼＋座號＋暱稱＋護照雜湊）</p>
+        </div>
+      </div>
+
+      <div id="top-actions" class="top-actions" hidden>
+        <span id="active-class-badge" class="class-badge">🏫 —</span>
+        <button id="btn-refresh-all" class="btn btn-ghost" type="button">🔄 重新整理</button>
+        <button id="btn-logout" class="btn btn-outline" type="button">🚪 登出</button>
+      </div>
+    </header>
+
+    <!-- View 1: Auth View (Login + First-Time Class Key Setup) -->
+    <main id="auth-view" class="auth-wrap">
+      <section class="card auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button id="tab-login" class="tab-btn active" type="button" role="tab" aria-selected="true">🔑 老師登入</button>
+          <button id="tab-setup" class="tab-btn" type="button" role="tab" aria-selected="false">✨ 首次設定班級密鑰</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="form-login" class="auth-form" autocomplete="off">
+          <p class="form-intro">輸入班級代碼與該班老師密鑰，僅限管理自己班級（跨班自動攔截）。密鑰只暫存於本分頁，關閉分頁即自動清除。</p>
+
+          <div class="field">
+            <label for="login-class">班級代碼</label>
+            <input id="login-class" type="text" maxlength="16" placeholder="例如：DY-305" required />
+          </div>
+
+          <div class="field">
+            <label for="login-key">班級老師密鑰</label>
+            <div class="password-row">
+              <input id="login-key" type="password" maxlength="64" placeholder="請輸入您設定的班級密鑰" required />
+              <button class="btn-eye" type="button" data-toggle-pw="login-key" aria-label="顯示或隱藏密鑰">👁️</button>
+            </div>
+          </div>
+
+          <div id="login-error" class="alert alert-danger" role="alert" hidden></div>
+
+          <button id="btn-login-submit" class="btn btn-primary btn-full" type="submit">🚀 進入班級管理台</button>
+
+          <p class="muted-note">忘記老師密鑰？因系統只存雜湊且零個資，請聯絡後端管理員（小七）清除該班密鑰後重新設定。</p>
+        </form>
+
+        <!-- First-Time Setup Form -->
+        <form id="form-setup" class="auth-form" autocomplete="off" hidden>
+          <div class="alert alert-warn">
+            <strong>⚠️ 先到先得原則：</strong>每個班級代碼只能設定一次老師密鑰。請老師在發給學生使用前先完成設定，佔住自己的班級代碼並妥善記下！
+          </div>
+
+          <div class="field">
+            <label for="setup-class">班級代碼（建議含校名縮寫，避免撞碼）</label>
+            <input id="setup-class" type="text" maxlength="16" placeholder="例如：DY-305" required />
+          </div>
+
+          <div class="field">
+            <label for="setup-key">自訂老師密鑰（至少 8 碼，無預設值）</label>
+            <div class="password-row">
+              <input id="setup-key" type="password" minlength="8" maxlength="64" placeholder="請輸入至少 8 碼密鑰" required />
+              <button class="btn-eye" type="button" data-toggle-pw="setup-key" aria-label="顯示或隱藏密鑰">👁️</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="setup-key2">再次確認老師密鑰</label>
+            <div class="password-row">
+              <input id="setup-key2" type="password" minlength="8" maxlength="64" placeholder="請再次輸入相同密鑰" required />
+              <button class="btn-eye" type="button" data-toggle-pw="setup-key2" aria-label="顯示或隱藏密鑰">👁️</button>
+            </div>
+          </div>
+
+          <div id="setup-error" class="alert alert-danger" role="alert" hidden></div>
+
+          <button id="btn-setup-submit" class="btn btn-primary btn-full" type="submit">🔐 完成班級密鑰設定並進入</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- View 2: Authenticated Teacher Dashboard -->
+    <main id="dashboard-view" class="dash-wrap" hidden>
+      <!-- KPI Overview Strip -->
+      <section class="kpi-grid" aria-label="班級概況">
+        <div class="kpi-card">
+          <span class="kpi-label">班級帳號數</span>
+          <strong id="kpi-total" class="kpi-val">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">已開始闖關</span>
+          <strong id="kpi-active" class="kpi-val">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">全班平均答對率</span>
+          <strong id="kpi-acc" class="kpi-val">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">逾 7 天未上線</span>
+          <strong id="kpi-inactive" class="kpi-val">—</strong>
+        </div>
+      </section>
+
+      <!-- Section 4: Weekly One-Page Summary -->
+      <section class="card section-card">
+        <div class="section-head">
+          <div>
+            <h2>📊 每週一頁教學總覽</h2>
+            <p class="section-desc">只呈現班級彙總（不窺探個別逐題紀錄），方便老師上課花 3 分鐘講解迷思觀念。</p>
+          </div>
+          <span id="summary-week-badge" class="pill">統計週次：—</span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="sub-card">
+            <h3>🔥 本週全班錯最多 Top 3 觀念</h3>
+            <div id="top-wrong-list" class="concept-list">
+              <p class="empty-msg">載入中…</p>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <h3>⏰ 超過 7 天沒上線座號</h3>
+            <div id="inactive-seats-list" class="seat-chips">
+              <p class="empty-msg">載入中…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3.2 & 3.3: Batch Account Creation + A4 Printable Passport Slips -->
+      <section class="card section-card">
+        <div class="section-head">
+          <div>
+            <h2>🖨️ 批次建帳＋A4 護照紙條（開學前最省時間）</h2>
+            <p class="section-desc">輸入座號範圍一鍵建帳，既有座號會自動跳過不覆蓋；建完直接列印可裁切紙條，全班 3 分鐘開玩。</p>
+          </div>
+        </div>
+
+        <form id="form-batch" class="batch-bar">
+          <div class="batch-inputs">
+            <label>
+              起始座號
+              <input id="batch-from" type="number" min="1" max="99" value="1" required />
+            </label>
+            <span class="range-sep">～</span>
+            <label>
+              結束座號
+              <input id="batch-to" type="number" min="1" max="99" value="28" required />
+            </label>
+          </div>
+          <button id="btn-batch-submit" class="btn btn-primary" type="submit">✨ 批次建帳並產生護照紙條</button>
+        </form>
+
+        <div class="alert alert-info" style="margin-top:12px">
+          <strong>🔒 紙條保管提醒：</strong>紙條請當個資保管，發完多餘的請銷毀；<strong>不要把全班紙條照片傳到群組</strong>。護照碼明碼只在建帳或重設當下出現一次，關閉後無法查回。
+        </div>
+
+        <div id="batch-feedback" class="batch-feedback" hidden></div>
+
+        <!-- One-time Printable Deck Preview -->
+        <div id="print-deck-panel" class="print-deck-panel" hidden>
+          <div class="alert alert-danger">
+            <strong>⚠️ 護照碼明碼只在此畫面出現一次！</strong> 關閉或重新整理頁面後再也查不回來（只能改用「重設護照碼」）。請務必現在立刻印好！
+          </div>
+          <div class="print-deck-actions">
+            <button id="btn-print-batch" class="btn btn-primary" type="button">🖨️ 立即列印 A4 護照紙條</button>
+            <button id="btn-copy-batch" class="btn btn-outline" type="button">📋 複製純文字清單</button>
+            <button id="btn-close-batch" class="btn btn-ghost" type="button">✅ 我印好了，清除畫面明碼</button>
+          </div>
+          <div id="batch-preview-grid" class="slip-preview-grid"></div>
+        </div>
+      </section>
+
+      <!-- Section 3.1 & 2: Class Roster Management -->
+      <section class="card section-card">
+        <div class="section-head">
+          <div>
+            <h2>👥 班級名單與護照管理</h2>
+            <p class="section-desc">小朋友弄丟聯絡簿時可「一鍵重設護照碼」（星幣、神獸、等級全保留，舊碼立刻失效）；重複亂建的空帳號可安全刪除。</p>
+          </div>
+          <div class="roster-tools">
+            <input id="roster-search" class="search-input" type="search" placeholder="搜尋座號或暱稱…" aria-label="搜尋座號或暱稱" />
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th>座號</th>
+                <th>暱稱</th>
+                <th>等級</th>
+                <th>答題數</th>
+                <th>答對率</th>
+                <th>最後上線</th>
+                <th class="col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody">
+              <tr><td colspan="7" class="empty-cell">載入中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="teacher-toast" class="teacher-toast" role="status" hidden></div>
+  </div>
+
+  <!-- Modal 1: Confirm Reset Passport -->
+  <div id="modal-reset-confirm" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3>🔑 確定要重設護照碼嗎？</h3>
+      <p id="reset-confirm-desc" class="modal-desc"></p>
+      <div class="alert alert-warn">
+        <strong>注意：</strong>按下確認後，<strong>舊護照碼與舊裝置的登入會立刻失效</strong>；但該生的星幣、神獸、等級與錯題本會<strong>完全保留</strong>。
+      </div>
+      <div class="modal-actions">
+        <button id="btn-reset-cancel" class="btn btn-ghost" type="button">取消</button>
+        <button id="btn-reset-confirm" class="btn btn-primary" type="button">🔑 確認重發新 6 碼護照</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Big One-Time Passport Reveal (after Reset) -->
+  <div id="modal-passport-result" class="modal-backdrop" hidden>
+    <div class="modal-card modal-center">
+      <span class="pill pill-accent">🔑 新護照碼已生效（舊碼已作廢）</span>
+      <h3 id="result-student-title" style="margin:10px 0 4px">—</h3>
+      <div id="result-passport-code" class="passport-giant">000000</div>
+      <div class="alert alert-danger" style="text-align:left">
+        <strong>⚠️ 只顯示這一次！</strong> 關閉視窗後系統不會留存明碼。請直接抄給孩子，或按下方按鈕印出單張紙條貼在聯絡簿。
+      </div>
+      <p class="slip-custody-quote">護照紙條就是鑰匙：請貼在聯絡簿裡，不要借給同學、不要拍照傳給別人。弄丟了找老師重發，舊紙條就作廢。</p>
+      <div class="modal-actions modal-actions-center">
+        <button id="btn-result-copy" class="btn btn-outline" type="button">📋 複製護照碼</button>
+        <button id="btn-result-print" class="btn btn-primary" type="button">🖨️ 列印這張紙條</button>
+        <button id="btn-result-close" class="btn btn-ghost" type="button">✅ 我記好了，關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Double-Confirm Delete Account -->
+  <div id="modal-delete-confirm" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3 style="color:#b91c1c">🗑️ 二次確認：永久刪除帳號</h3>
+      <p id="delete-confirm-desc" class="modal-desc"></p>
+      <div class="alert alert-danger">
+        刪除後將連同該座號的<strong>存檔、登入狀態與答題紀錄</strong>一併清除，無法復原！（全校題庫不受影響）
+      </div>
+      <label class="confirm-check">
+        <input id="delete-confirm-checkbox" type="checkbox" />
+        <span id="delete-confirm-label">我已核對座號，確認要永久刪除此帳號</span>
+      </label>
+      <div class="modal-actions">
+        <button id="btn-delete-cancel" class="btn btn-ghost" type="button">取消</button>
+        <button id="btn-delete-confirm" class="btn btn-danger" type="button" disabled>🗑️ 確認永久刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated A4 Print Container (ONLY visible in @media print) -->
+  <section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
+
+  <script type="module" src="./js/teacher.js"></script>
+</body>
+</html>
